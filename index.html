@@ -105,6 +105,7 @@
   .preset-bar select:focus { outline: none; border-color: var(--gold); }
 
   label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--ink-light); letter-spacing: 0.06em; margin-bottom: 5px; text-transform: uppercase; }
+  .req { color: var(--crimson); margin-left: 2px; }
   input[type="text"], textarea {
     width: 100%;
     border: 1.5px solid var(--gold-dark);
@@ -137,6 +138,7 @@
     transition: border-color 0.2s;
   }
   .verse-item:focus-within { border-color: var(--gold); }
+  .verse-item.needs-retry { border-color: var(--crimson); background: rgba(146,43,33,0.04); }
   .verse-header {
     display: flex; align-items: center; gap: 10px;
     padding: 7px 14px;
@@ -169,6 +171,9 @@
   .btn-mail { background: linear-gradient(135deg, #2563A8, #1A3F70); color: #fff; border: 1px solid #1A3F70; box-shadow: 0 2px 8px rgba(37,99,168,0.3); }
   .btn-mail:hover { filter: brightness(1.12); transform: translateY(-1px); }
   .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .btn:disabled { opacity: 0.55; cursor: default; transform: none; filter: none; }
+  .btn-pass { background: linear-gradient(135deg, #2D8A5A, var(--pass)); color: #fff; border: 1px solid var(--pass); box-shadow: 0 2px 8px rgba(26,92,56,0.28); }
+  .btn-pass:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
   /* ── Modal ── */
   .modal-overlay {
@@ -232,7 +237,11 @@
   @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
   .pass-banner { text-align: center; padding: 24px 20px 18px; border-bottom: 1px solid rgba(201,168,76,0.18); }
+  .pass-banner.is-pass { background: linear-gradient(180deg, rgba(200,245,220,0.45), transparent); }
+  .pass-banner.is-fail { background: linear-gradient(180deg, rgba(253,232,232,0.55), transparent); }
   .pf-label { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 8px; }
+  .result-cta-msg { margin: 14px auto 0; max-width: 34rem; font-size: 0.88rem; color: var(--ink-mid); line-height: 1.65; }
+  .result-cta { justify-content: center; margin-top: 14px; margin-bottom: 0; }
   .pf-badge {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
     font-family: 'Nanum Myeongjo', serif;
@@ -313,7 +322,7 @@
   @media print {
     body { background: white; }
     .card { box-shadow: none; border: 1px solid #ccc; }
-    .btn-row, #setupSection, #inputSection { display: none !important; }
+    .btn-row, .result-cta, .result-cta-msg, #setupSection, #inputSection { display: none !important; }
     .result-card { display: block !important; }
   }
 </style>
@@ -338,11 +347,16 @@
         <label style="margin-bottom:0;">📖 구절 프리셋</label>
         <select id="presetSelect" onchange="applyPreset()">
           <option value="">— 직접 입력 —</option>
-          <option value="ps119_1_32" selected>시편 119편 1~32절 (개역개정)</option>
+          <option value="ps119_1_32" >시편 119편 1~32절 (개역개정)</option>
+          <option value="ps119_33_64" selected>시편 119편 33~64절 (개역개정)</option>
           <option value="ps119_1_8">시편 119편 1~8절 (알렙)</option>
           <option value="ps119_9_16">시편 119편 9~16절 (베트)</option>
           <option value="ps119_17_24">시편 119편 17~24절 (김멜)</option>
           <option value="ps119_25_32">시편 119편 25~32절 (달레트)</option>
+          <option value="ps119_33_40">시편 119편 33~40절 (헤)</option>
+          <option value="ps119_41_48">시편 119편 41~48절 (와우)</option>
+          <option value="ps119_49_56">시편 119편 49~56절 (자인)</option>
+          <option value="ps119_57_64">시편 119편 57~64절 (헤트)</option>
           <option value="ps23">시편 23편 전체</option>
         </select>
       </div>
@@ -352,8 +366,8 @@
           <input type="text" id="contestName" value="2026년 서대문 성경암송대회">
         </div>
         <div class="form-col">
-          <label>참가자 이름</label>
-          <input type="text" id="participantName" placeholder="이름 입력">
+          <label>참가자 이름 <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="participantName" placeholder="이름 입력" required autocomplete="name">
         </div>
       </div>
       <div class="form-row">
@@ -400,9 +414,11 @@
       <div class="step-badge">3</div>
       <h2>채점 결과</h2>
     </div>
-    <div class="pass-banner">
+    <div class="pass-banner" id="passBanner">
       <div class="pf-label">최종 판정</div>
       <div class="pf-badge" id="pfBadge">—</div>
+      <p class="result-cta-msg" id="resultCtaMsg"></p>
+      <div class="result-cta btn-row" id="resultCta"></div>
     </div>
     <div class="score-display">
       <div class="score-label">글자 정확도</div>
@@ -473,7 +489,7 @@
 
       <div id="mailStatus" class="mail-status" style="display:none;"></div>
     </div>
-    <div class="modal-footer">
+    <div class="modal-footer" id="mailFooter">
       <button class="btn btn-mail" id="sendMailBtn" onclick="sendMail()">✉ 전송하기</button>
       <button class="btn btn-ghost" onclick="closeMailModal()">취소</button>
     </div>
@@ -515,15 +531,52 @@ const RAW_PS119 = [
   '29절: 거짓 행위를 내게서 떠나게 하시고 주의 법을 내게 은혜로이 베푸소서',
   '30절: 내가 성실한 길을 택하고 주의 규례들을 내 앞에 두었나이다',
   '31절: 내가 주의 증거들에 매달렸사오니 여호와여 내가 수치를 당하지 말게 하소서',
-  '32절: 주께서 내 마음을 넓히시면 내가 주의 계명들의 길로 달려가리이다'
+  '32절: 주께서 내 마음을 넓히시면 내가 주의 계명들의 길로 달려가리이다',
+  '33절: 여호와여 주의 율례들의 도를 내게 가르치소서 내가 끝까지 지키리이다',
+  '34절: 나로 하여금 깨닫게 하여 주소서 내가 주의 법을 준행하며 전심으로 지키리이다',
+  '35절: 나로 하여금 주의 계명들의 길로 행하게 하소서 내가 이를 즐거워함이니이다',
+  '36절: 내 마음을 주의 증거들에게 향하게 하시고 탐욕으로 향하지 말게 하소서',
+  '37절: 내 눈을 돌이켜 허탄한 것을 보지 말게 하시고 주의 길에서 나를 살아나게 하소서',
+  '38절: 주를 경외하게 하는 주의 말씀을 주의 종에게 세우소서',
+  '39절: 내가 두려워하는 비방을 내게서 떠나게 하소서 주의 규례들은 선하심이니이다',
+  '40절: 내가 주의 법도들을 사모하였사오니 주의 의로 나를 살아나게 하소서',
+  '41절: 여호와여 주의 말씀대로 주의 인자하심과 주의 구원을 내게 임하게 하소서',
+  '42절: 그리하시면 내가 나를 비방하는 자들에게 대답할 말이 있사오리니 내가 주의 말씀을 의지함이니이다',
+  '43절: 진리의 말씀이 내 입에서 조금도 떠나지 말게 하소서 내가 주의 규례를 바랐음이니이다',
+  '44절: 내가 주의 율법을 항상 지키리이다 영원히 지키리이다',
+  '45절: 내가 주의 법도들을 구하였사오니 자유롭게 걸어갈 것이오며',
+  '46절: 또 왕들 앞에서 주의 교훈들을 말할 때에 수치를 당하지 아니하겠사오며',
+  '47절: 내가 사랑하는 주의 계명들을 스스로 즐거워하며',
+  '48절: 또 내가 사랑하는 주의 계명들을 향하여 내 손을 들고 주의 율례들을 작은 소리로 읊조리리이다',
+  '49절: 주의 종에게 하신 말씀을 기억하소서 주께서 내게 소망을 가지게 하셨나이다',
+  '50절: 이 말씀은 나의 고난 중의 위로라 주의 말씀이 나를 살리셨기 때문이니이다',
+  '51절: 교만한 자들이 나를 심히 조롱하였어도 나는 주의 법을 떠나지 아니하였나이다',
+  '52절: 여호와여 주의 옛 규례들을 내가 기억하고 스스로 위로하였나이다',
+  '53절: 주의 율법을 버린 악인들로 말미암아 내가 맹렬한 분노에 사로잡혔나이다',
+  '54절: 내가 나그네 된 집에서 주의 율례들이 나의 노래가 되었나이다',
+  '55절: 여호와여 내가 밤에 주의 이름을 기억하고 주의 법을 지켰나이다',
+  '56절: 내 소유는 이것이니 곧 주의 법도들을 지킨 것이니이다',
+  '57절: 여호와는 나의 분깃이시니 나는 주의 말씀을 지키리라 하였나이다',
+  '58절: 내가 전심으로 주께 간구하였사오니 주의 말씀대로 내게 은혜를 베푸소서',
+  '59절: 내가 내 행위를 생각하고 주의 증거들을 향하여 내 발길을 돌이켰사오며',
+  '60절: 주의 계명들을 지키기에 신속히 하고 지체하지 아니하였나이다',
+  '61절: 악인들의 줄이 내게 두루 얽혔을지라도 나는 주의 법을 잊지 아니하였나이다',
+  '62절: 내가 주의 의로운 규례들로 말미암아 밤중에 일어나 주께 감사하리이다',
+  '63절: 나는 주를 경외하는 모든 자들과 주의 법도들을 지키는 자들의 친구라',
+  '64절: 여호와여 주의 인자하심이 땅에 충만하였사오니 주의 율례들로 나를 가르치소서'
 ];
 
 const PRESETS = {
-  ps119_1_32:  { book:'시편', chapter:'119편 1~32절',  verses: RAW_PS119 },
+  ps119_1_32:  { book:'시편', chapter:'119편 1~32절',  verses: RAW_PS119.slice(0,32) },
+  ps119_33_64: { book:'시편', chapter:'119편 33~64절', verses: RAW_PS119.slice(32,64) },
   ps119_1_8:   { book:'시편', chapter:'119편 1~8절',   verses: RAW_PS119.slice(0,8) },
   ps119_9_16:  { book:'시편', chapter:'119편 9~16절',  verses: RAW_PS119.slice(8,16) },
   ps119_17_24: { book:'시편', chapter:'119편 17~24절', verses: RAW_PS119.slice(16,24) },
   ps119_25_32: { book:'시편', chapter:'119편 25~32절', verses: RAW_PS119.slice(24,32) },
+  ps119_33_40: { book:'시편', chapter:'119편 33~40절', verses: RAW_PS119.slice(32,40) },
+  ps119_41_48: { book:'시편', chapter:'119편 41~48절', verses: RAW_PS119.slice(40,48) },
+  ps119_49_56: { book:'시편', chapter:'119편 49~56절', verses: RAW_PS119.slice(48,56) },
+  ps119_57_64: { book:'시편', chapter:'119편 57~64절', verses: RAW_PS119.slice(56,64) },
   ps23: {
     book:'시편', chapter:'23편',
     verses: [
@@ -558,7 +611,21 @@ function applyPreset() {
 // ════════════════════════════════════
 let verses = [];
 
+function getParticipantName() {
+  return document.getElementById('participantName').value.trim();
+}
+
+function requireParticipantName() {
+  const el = document.getElementById('participantName');
+  if (getParticipantName()) return true;
+  alert('참가자 이름을 입력해주세요.');
+  document.getElementById('setupSection').style.display = 'block';
+  el.focus();
+  return false;
+}
+
 function setupVerses() {
+  if (!requireParticipantName()) return;
   const raw = document.getElementById('referenceInput').value.trim();
   if (!raw) { alert('기준 구절을 입력해주세요.'); return; }
   const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
@@ -639,6 +706,7 @@ function charDiff(ref, input) {
 }
 
 function checkAll() {
+  if (!requireParticipantName()) return;
   const results = verses.map((v, i) => {
     const inputRaw  = document.getElementById(`vinput-${i}`).value.trim();
     const refNorm   = normalize(v.text);
@@ -672,10 +740,14 @@ function displayResults(results) {
   const pfEl = document.getElementById('pfBadge');
   pfEl.textContent = isPassed ? '✅  합  격' : '❌  불합격';
   pfEl.className   = 'pf-badge ' + (isPassed ? 'pass' : 'fail');
+  const banner = document.getElementById('passBanner');
+  banner.classList.toggle('is-pass', isPassed);
+  banner.classList.toggle('is-fail', !isPassed);
+  updateResultActions(isPassed);
 
   // 점수
   document.getElementById('scoreMain').textContent = `${accRound}%`;
-  const name = document.getElementById('participantName').value || '참가자';
+  const name = getParticipantName();
   document.getElementById('scoreSub').textContent =
     `${name}  ·  ${document.getElementById('contestName').value}  ·  ${document.getElementById('bibleBook').value} ${document.getElementById('bibleChapter').value}`;
 
@@ -761,6 +833,80 @@ function clearAll() {
   });
   document.getElementById('resultSection').classList.remove('visible');
 }
+function updateResultActions(isPassed) {
+  const name = getParticipantName() || '참가자';
+  const msg = document.getElementById('resultCtaMsg');
+  const cta = document.getElementById('resultCta');
+  if (isPassed) {
+    msg.textContent = `${name} 님, 합격입니다. 결과를 전송하거나 다음 참가자를 이어서 채점하세요.`;
+    cta.innerHTML = `
+      <button class="btn btn-mail" onclick="openMailModal()">✉ 결과 메일 전송</button>
+      <button class="btn btn-pass" onclick="nextParticipant()">다음 참가자</button>
+      <button class="btn btn-ghost" onclick="window.print()">🖨 인쇄하기</button>`;
+  } else {
+    msg.textContent = `${name} 님, 합격 기준에 미치지 못했습니다. 틀린 구절을 다시 입력하거나 오류를 확인해 보세요.`;
+    cta.innerHTML = `
+      <button class="btn btn-crimson" onclick="retryWrongVerses()">틀린 구절 다시 입력</button>
+      <button class="btn btn-ghost" onclick="reviewErrors()">오류 구절 펼쳐 보기</button>
+      <button class="btn btn-mail" onclick="openMailModal()">✉ 결과 메일 전송</button>`;
+  }
+}
+
+function reviewErrors() {
+  const firstWrong = (_lastResults || []).findIndex(r => !r.correct);
+  (_lastResults || []).forEach((r, i) => {
+    const body = document.getElementById(`vrd-${i}`);
+    if (!body) return;
+    if (!r.correct) body.classList.add('open');
+  });
+  if (firstWrong >= 0) {
+    const item = document.getElementById(`vrd-${firstWrong}`)?.closest('.verse-result-item');
+    if (item) item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function retryWrongVerses() {
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('inputSection').style.display = 'block';
+  let first = -1;
+  (_lastResults || []).forEach((r, i) => {
+    const item = document.getElementById(`vinput-${i}`)?.closest('.verse-item');
+    if (!item) return;
+    if (!r.correct) {
+      item.classList.add('needs-retry');
+      if (first < 0) first = i;
+    } else {
+      item.classList.remove('needs-retry');
+    }
+  });
+  const el = first >= 0 ? document.getElementById(`vinput-${first}`) : null;
+  if (el) {
+    el.focus();
+    el.closest('.verse-item').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    document.getElementById('inputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function nextParticipant() {
+  closeMailModal();
+  document.getElementById('participantName').value = '';
+  verses.forEach((_, i) => {
+    const input = document.getElementById(`vinput-${i}`);
+    if (input) input.value = '';
+    const item = input?.closest('.verse-item');
+    if (item) item.classList.remove('needs-retry');
+    const st = document.getElementById(`vstatus-${i}`);
+    if (st) { st.textContent = '대기'; st.className = 'verse-status pending'; }
+  });
+  _lastResults = null;
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('inputSection').style.display = 'none';
+  document.getElementById('setupSection').style.display = 'block';
+  document.getElementById('participantName').focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 function goToInput() {
   document.getElementById('resultSection').classList.remove('visible');
   document.getElementById('inputSection').scrollIntoView({behavior:'smooth',block:'start'});
@@ -790,7 +936,7 @@ function openMailModal() {
   if (!_lastResults) { alert('먼저 채점을 완료해주세요.'); return; }
 
   // 제목 미리보기 업데이트
-  const name    = document.getElementById('participantName').value || '참가자';
+  const name    = getParticipantName();
   const contest = document.getElementById('contestName').value;
   const acc     = document.getElementById('scoreMain').textContent;
   const pass    = document.getElementById('pfBadge').textContent.trim().includes('합격') &&
@@ -801,7 +947,27 @@ function openMailModal() {
 
   // 상태 초기화
   hideMailStatus();
+  setMailFooter('idle');
   document.getElementById('mailModal').classList.add('open');
+}
+
+function setMailFooter(state) {
+  const footer = document.getElementById('mailFooter');
+  if (state === 'success') {
+    footer.innerHTML = `
+      <button class="btn btn-pass" onclick="nextParticipant()">다음 참가자</button>
+      <button class="btn btn-ghost" onclick="closeMailModal()">닫기</button>`;
+    return;
+  }
+  if (state === 'error') {
+    footer.innerHTML = `
+      <button class="btn btn-mail" id="sendMailBtn" onclick="sendMail()">다시 전송</button>
+      <button class="btn btn-ghost" onclick="closeMailModal()">닫기</button>`;
+    return;
+  }
+  footer.innerHTML = `
+    <button class="btn btn-mail" id="sendMailBtn" onclick="sendMail()">✉ 전송하기</button>
+    <button class="btn btn-ghost" onclick="closeMailModal()">취소</button>`;
 }
 
 function closeMailModal(e) {
@@ -832,8 +998,10 @@ async function sendMail() {
   // 설정 저장 (localStorage) — 하드코딩으로 불필요, 제거
 
   const btn = document.getElementById('sendMailBtn');
-  btn.disabled = true;
-  btn.textContent = '전송 중…';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '전송 중…';
+  }
   showMailStatus('loading', '⏳ 메일을 전송하고 있습니다…');
 
   try {
@@ -879,13 +1047,12 @@ ${verseLines}
       message:  message
     });
 
-    showMailStatus('success', `✅ kaporas@naver.com 으로 전송 완료!\n채점 결과가 성공적으로 전달되었습니다.`);
-    btn.textContent = '✉ 전송 완료';
+    showMailStatus('success', '✅ 채점 결과가 성공적으로 전달되었습니다. 다음 참가자를 이어서 채점하거나 창을 닫으세요.');
+    setMailFooter('success');
   } catch(err) {
     console.error(err);
-    showMailStatus('error', `❌ 전송 실패: ${err?.text || err?.message || JSON.stringify(err)}\nEmailJS 설정(Key/Service/Template)을 다시 확인해주세요.`);
-    btn.disabled = false;
-    btn.textContent = '✉ 전송하기';
+    showMailStatus('error', `❌ 전송 실패: ${err?.text || err?.message || JSON.stringify(err)}\n다시 전송하거나 창을 닫고 나중에 보낼 수 있습니다.`);
+    setMailFooter('error');
   }
 }
 </script>

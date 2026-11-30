@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>성경암송대회 채점 시스템</title>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+KR:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+KR:wght@300;400;600;700&family=Jua&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   :root {
@@ -292,6 +292,8 @@
     border: 1px solid rgba(201,168,76,0.45); background: transparent; color: var(--gold-dark);
   }
   .verse-hint { padding: 6px 14px 0; font-size: 0.8rem; color: var(--ink-light); }
+  .btn-kakao { background: #FEE500; color: #191919; border: 1px solid #E6CF00; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .btn-kakao:hover { filter: brightness(0.97); transform: translateY(-1px); }
   .split-score { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
   .split-score span { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 10px; background: rgba(201,168,76,0.14); color: var(--ink-mid); }
 
@@ -356,24 +358,68 @@
   .result-card.visible { display: block; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
-  .pass-banner { text-align: center; padding: 24px 20px 18px; border-bottom: 1px solid rgba(201,168,76,0.18); }
-  .pass-banner.is-pass { background: linear-gradient(180deg, rgba(200,245,220,0.45), transparent); }
-  .pass-banner.is-fail { background: linear-gradient(180deg, rgba(253,232,232,0.55), transparent); }
-  .pf-label { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 8px; }
-  .result-cta-msg { margin: 14px auto 0; max-width: 34rem; font-size: 0.88rem; color: var(--ink-mid); line-height: 1.65; }
-  .result-cta { justify-content: center; margin-top: 14px; margin-bottom: 0; }
-  .pf-badge {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    font-family: 'Nanum Myeongjo', serif;
-    font-size: clamp(1.6rem, 6vw, 2.8rem);
-    font-weight: 800;
-    padding: 12px 38px;
-    border-radius: 6px;
-    letter-spacing: 0.12em;
-    border: 2px solid transparent;
+  /* 결과 히어로: 정확도 링 + 상태 배지 + 제목 */
+  .pass-banner {
+    --pf-accent: #059669; --pf-soft: #ECFDF5; --pf-glow: rgba(16,185,129,0.22);
+    position: relative; overflow: hidden; text-align: center;
+    padding: 34px 20px 26px;
+    border-bottom: 1px solid rgba(201,168,76,0.18);
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    background: radial-gradient(120% 80% at 50% 0%, var(--pf-glow), transparent 70%);
   }
-  .pf-badge.pass { background: var(--pass-bg); color: var(--pass); border-color: #6EE7A0; }
-  .pf-badge.fail { background: var(--fail-bg); color: var(--fail); border-color: #F5A0A0; }
+  .pass-banner.is-fail { --pf-accent: #EA580C; --pf-soft: #FFF7ED; --pf-glow: rgba(249,115,22,0.16); }
+  .pf-ring { position: relative; width: 168px; height: 168px; margin: 0 auto 18px; }
+  .pf-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .pf-ring-bg { fill: none; stroke: rgba(26,18,8,0.07); stroke-width: 9; }
+  .pf-ring-fg {
+    fill: none; stroke: url(#pfGradPass); stroke-width: 9; stroke-linecap: round;
+    stroke-dasharray: 326.73; stroke-dashoffset: 326.73;
+    transition: stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1);
+  }
+  .pass-banner.is-fail .pf-ring-fg { stroke: url(#pfGradFail); }
+  .pf-ring-text {
+    position: absolute; inset: 0; display: flex; align-items: baseline; justify-content: center;
+    padding-top: 58px; color: var(--ink); font-weight: 800; letter-spacing: -0.03em;
+  }
+  .pf-ring-text span { font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .pf-ring-text small { font-size: 1.1rem; margin-left: 2px; color: var(--ink-light); font-weight: 700; }
+  .pf-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em;
+    padding: 6px 14px 6px 10px; border-radius: 999px;
+    color: var(--pf-accent); background: var(--pf-soft);
+    border: 1px solid color-mix(in srgb, var(--pf-accent) 25%, transparent);
+  }
+  .pf-badge::before {
+    content: ''; width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
+    background: var(--pf-accent) center / 12px no-repeat;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+  .pass-banner.is-fail .pf-badge::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7'/%3E%3Cpath d='M20 4v7h-7'/%3E%3C/svg%3E");
+  }
+  .pf-title {
+    margin: 12px 0 0; font-size: clamp(1.35rem, 5vw, 1.7rem); font-weight: 800;
+    letter-spacing: -0.02em; color: var(--ink);
+  }
+  .result-cta-msg { margin: 8px auto 0; max-width: 30rem; font-size: 0.88rem; color: var(--ink-light); line-height: 1.6; }
+  .result-cta { justify-content: center; margin-top: 20px; margin-bottom: 0; gap: 8px; }
+  .result-cta .btn { border-radius: 999px; font-family: inherit; letter-spacing: 0; }
+  .pf-confetti { position: absolute; inset: 0; pointer-events: none; }
+  .pf-confetti i {
+    position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; opacity: 0;
+    animation: pfFall 1.8s cubic-bezier(.25,.6,.4,1) forwards;
+  }
+  @keyframes pfFall {
+    0%   { opacity: 1; transform: translate(0, 0) rotate(0); }
+    100% { opacity: 0; transform: translate(var(--dx), 320px) rotate(var(--rot)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-ring-fg { transition: none; }
+    .pf-confetti { display: none; }
+  }
+  /* 링이 정확도를 보여주므로 아래 큰 숫자는 숨김 (메일 전송용 값은 유지) */
+  .score-display .score-label, .score-display .score-main { display: none; }
 
   .score-display { text-align: center; padding: 18px 20px 16px; border-bottom: 1px solid rgba(201,168,76,0.18); }
   .score-label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-light); margin-bottom: 6px; }
@@ -640,8 +686,24 @@
       <h2>채점 결과</h2>
     </div>
     <div class="pass-banner" id="passBanner">
-      <div class="pf-label">최종 판정</div>
+      <div class="pf-confetti" id="pfConfetti" aria-hidden="true"></div>
+      <div class="pf-ring" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="pfGradPass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="pfGradFail" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FDBA74"/><stop offset="1" stop-color="#F97316"/>
+            </linearGradient>
+          </defs>
+          <circle class="pf-ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="pf-ring-fg" id="pfRing" cx="60" cy="60" r="52"/>
+        </svg>
+        <div class="pf-ring-text"><span id="pfRingValue">0</span><small>%</small></div>
+      </div>
       <div class="pf-badge" id="pfBadge">—</div>
+      <h3 class="pf-title" id="pfTitle"></h3>
       <p class="result-cta-msg" id="resultCtaMsg"></p>
       <div class="result-cta btn-row" id="resultCta"></div>
     </div>
@@ -650,7 +712,7 @@
       <div class="score-main" id="scoreMain">—</div>
       <div class="score-sub" id="scoreSub"></div>
       <div class="split-score" id="splitScore"></div>
-      <div class="score-threshold">합격 기준 : 전체 글자 수의 <strong>95% 이상</strong></div>
+      <div class="score-threshold" id="thresholdText">합격 기준 : 전체 글자 수의 <strong>95% 이상</strong></div>
     </div>
     <div class="stats-grid">
       <div class="stat-box"><div class="stat-value" id="statTotal">0</div><div class="stat-label">전체 구절</div></div>
@@ -668,7 +730,7 @@
       <div class="progress-bar">
         <div class="progress-fill" id="progressFill" style="width:0%"></div>
         <div class="threshold-tick"></div>
-        <div class="threshold-label">95% 합격선</div>
+        <div class="threshold-label" id="thresholdLabel">95% 합격선</div>
       </div>
     </div>
     <div class="breakdown-title">📊 오류 유형 분석 (구절당 틀린 글자 수 기준)</div>
@@ -678,7 +740,7 @@
     <div style="padding: 0 22px 20px;">
       <div class="btn-row">
         <button class="btn btn-gold" onclick="window.print()">🖨 인쇄하기</button>
-        <button class="btn btn-mail" onclick="openMailModal()">✉ 결과 메일 전송</button>
+        <button class="btn btn-mail" id="bottomMailBtn" onclick="openMailModal()">✉ 결과 메일 전송</button>
         <button class="btn btn-ghost" onclick="goToInput()">← 다시 입력</button>
         <button class="btn btn-ghost" onclick="resetAll()">새로 시작</button>
       </div>
@@ -950,7 +1012,7 @@ function updateChallengePreview() {
   }
   const days = Math.ceil(list.length / perDay);
   const end = addDaysISO(start, days - 1);
-  el.innerHTML = `총 <strong>${list.length}절</strong> · 하루 ${perDay}절 · <strong>${days}일</strong> 일정<br>${formatKoDate(start)} ~ ${formatKoDate(end)} · 합격 기준 95%`;
+  el.innerHTML = `총 <strong>${list.length}절</strong> · 하루 ${perDay}절 · <strong>${days}일</strong> 일정<br>${formatKoDate(start)} ~ ${formatKoDate(end)} · 성공 기준 95%`;
 }
 function createChallenge() {
   const name = document.getElementById('challengeName').value.trim();
@@ -1035,7 +1097,7 @@ function renderChallenge() {
     box.innerHTML = `
       <div class="ch-today-kicker">챌린지 완료</div>
       <div class="ch-today-title">모든 일정을 마쳤습니다</div>
-      <div class="ch-today-sub">${challenge.book} ${challenge.chapter} · ${total}일 암송을 모두 합격했습니다.</div>
+      <div class="ch-today-sub">${challenge.book} ${challenge.chapter} · ${total}일 암송을 모두 성공했습니다.</div>
       <div class="btn-row" style="margin-top:12px;">
         <button class="btn btn-pass" onclick="startChallengeDay(${total-1})">마지막 날 다시 암송</button>
       </div>`;
@@ -1164,6 +1226,208 @@ function splitAccuracy(results) {
     fresh: acc(results.filter(r => r.isNew)),
     review: acc(results.filter(r => r.isNew === false))
   };
+}
+
+// ════════════════════════════════════
+//  결과 공유 (결과 카드 이미지 → 클립보드 복사)
+// ════════════════════════════════════
+let _lastPassed = false;
+
+function isChallengeRun() {
+  return appMode === 'challenge' && !!challenge && challengeDayIndex != null;
+}
+// 판정 문구: 대회는 합격/불합격, 챌린지는 성공/다시 도전
+function passLabel(isPassed) {
+  if (isChallengeRun()) return isPassed ? '성공' : '다시 도전';
+  return isPassed ? '합격' : '불합격';
+}
+
+// ── 결과 카드 이미지 (귀여운 템플릿) ──
+let _shareImgPromise = null;
+let _shareImgName = '';
+
+function canvasRoundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function canvasFitFont(ctx, text, maxW, size, family) {
+  let s = size;
+  do { ctx.font = `${s}px ${family}`; s -= 2; }
+  while (ctx.measureText(text).width > maxW && s > 20);
+}
+
+async function makeShareImage(accRound, isPassed, split) {
+  const FONT = '"Jua", "Apple SD Gothic Neo", sans-serif';
+  const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  const d = challenge.days[challengeDayIndex];
+  const fresh = challenge.verses.slice(d.from, d.to);
+  const total = challenge.days.length;
+  const done = challenge.days.filter(x => x.passed).length;
+  const streak = challengeStreak();
+  // 웹폰트는 글자 범위별로 나눠 받으므로, 카드에 쓰일 글자를 모두 넘겨 미리 받아 둔다
+  const glyphs = `오늘의 말씀 암송 ${challenge.name} 님 ${challenge.book} ${challenge.chapter} ${formatKoDate(d.date)} 새 구절 ` +
+    `${verseRangeLabel(fresh)} ${accRound}% 참 잘했어요 조금만 더! 성공! 다시 도전! 복습 진행 일 연속 0123456789 /·"주의 말씀을 내 마음에 두었나이다 시 119:11`;
+  try { await document.fonts.load('40px "Jua"', glyphs); } catch (e) {}
+  const W = 1080, H = 1350, cx = W / 2;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // 파스텔 배경 + 물방울 무늬
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#FFF4D6');
+  bg.addColorStop(1, '#FFE3EC');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let y = 30; y < H; y += 90)
+    for (let x = (y / 90) % 2 ? 30 : 75; x < W; x += 90) {
+      ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+    }
+
+  // 흰 카드
+  ctx.save();
+  ctx.shadowColor = 'rgba(180,120,80,0.18)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12;
+  canvasRoundRect(ctx, 80, 110, W - 160, H - 220, 56);
+  ctx.fillStyle = '#FFFFFF'; ctx.fill();
+  ctx.restore();
+
+  // 모서리 스티커
+  ctx.font = `92px ${EMOJI}`;
+  ctx.fillText('🐑', 170, 150);
+  ctx.font = `64px ${EMOJI}`;
+  ctx.fillText('🌿', W - 160, 160);
+  ctx.fillText('✨', W - 150, H - 105);
+  ctx.fillText('📖', 150, H - 105);
+
+  // 제목 리본
+  canvasRoundRect(ctx, cx - 250, 200, 500, 84, 42);
+  ctx.fillStyle = '#FFD86B'; ctx.fill();
+  ctx.fillStyle = '#5A3A1A'; ctx.font = `46px ${FONT}`;
+  ctx.fillText('오늘의 말씀 암송', cx, 244);
+
+  // 이름 / 구절 정보
+  ctx.fillStyle = '#3B2A1A';
+  canvasFitFont(ctx, `${challenge.name} 님`, W - 520, 72, FONT);
+  ctx.fillText(`${challenge.name} 님`, cx, 360);
+  ctx.fillStyle = '#9A7B5B';
+  const info = `${challenge.book} ${challenge.chapter}`.trim();
+  canvasFitFont(ctx, info, W - 520, 38, FONT);
+  ctx.fillText(info, cx, 432);
+  ctx.font = `34px ${FONT}`;
+  ctx.fillText(`${formatKoDate(d.date)} · 새 구절 ${verseRangeLabel(fresh)}`, cx, 482);
+
+  // 정확도 (큰 숫자)
+  ctx.fillStyle = isPassed ? '#3FA36B' : '#E0795A';
+  ctx.font = `170px ${FONT}`;
+  ctx.fillText(`${accRound}%`, cx, 640);
+
+  // 도장: 성공 → '참 잘했어요', 실패 → '조금만 더!'
+  ctx.save();
+  ctx.translate(W - 190, 400);
+  ctx.rotate(-0.22);
+  const stampColor = isPassed ? '#E04B4B' : '#F0A030';
+  ctx.strokeStyle = stampColor; ctx.fillStyle = stampColor;
+  ctx.globalAlpha = 0.9;
+  ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, 76, 0, Math.PI * 2); ctx.stroke();
+  ctx.font = `34px ${FONT}`;
+  if (isPassed) { ctx.fillText('참', 0, -22); ctx.fillText('잘했어요', 0, 20); }
+  else { ctx.fillText('조금만', 0, -20); ctx.fillText('더!', 0, 22); }
+  ctx.restore();
+
+  // 결과 배지
+  const badge = isPassed ? '성공! 🎉' : '다시 도전! 💪';
+  ctx.font = `48px ${FONT}`;
+  const bw = ctx.measureText(badge).width + 110;
+  canvasRoundRect(ctx, cx - bw / 2, 740, bw, 88, 44);
+  ctx.fillStyle = isPassed ? '#DDF5E5' : '#FFE9DC'; ctx.fill();
+  ctx.fillStyle = isPassed ? '#2E8A57' : '#C9603F';
+  ctx.fillText(badge, cx, 786);
+
+  if (split && split.review != null) {
+    ctx.fillStyle = '#9A7B5B'; ctx.font = `34px ${FONT}`;
+    ctx.fillText(`새 구절 ${split.fresh}%  ·  복습 ${split.review}%`, cx, 880);
+  }
+
+  // 진행 현황: 14일 이하면 동그라미 도장판, 그 이상이면 막대
+  ctx.fillStyle = '#5A3A1A'; ctx.font = `38px ${FONT}`;
+  ctx.fillText(`진행 ${done} / ${total}일` + (streak > 0 ? `  ·  🔥 ${streak}일 연속` : ''), cx, 945);
+  if (total <= 14) {
+    const r = 30, gap = 14, perRow = total <= 7 ? total : Math.ceil(total / 2);
+
+    for (let i = 0; i < total; i++) {
+      const row = Math.floor(i / perRow), col = i % perRow;
+      const inRow = Math.min(perRow, total - row * perRow);
+      const x0 = cx - (inRow * (2 * r) + (inRow - 1) * gap) / 2 + r;
+      const x = x0 + col * (2 * r + gap), y = 1012 + row * (2 * r + gap);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (challenge.days[i].passed) {
+        ctx.fillStyle = '#FFD86B'; ctx.fill();
+        ctx.font = `32px ${EMOJI}`; ctx.fillText('🌸', x, y + 2);
+      } else {
+        ctx.fillStyle = '#F4EDE4'; ctx.fill();
+        ctx.fillStyle = '#C9B8A4'; ctx.font = `26px ${FONT}`; ctx.fillText(String(i + 1), x, y + 2);
+      }
+    }
+  } else {
+    const bx = 200, by = 1000, bwid = W - 400, bh = 34;
+    canvasRoundRect(ctx, bx, by, bwid, bh, bh / 2);
+    ctx.fillStyle = '#F4EDE4'; ctx.fill();
+    if (done > 0) {
+      canvasRoundRect(ctx, bx, by, Math.max(bh, bwid * done / total), bh, bh / 2);
+      ctx.fillStyle = '#FFD86B'; ctx.fill();
+    }
+  }
+
+  // 말씀
+  ctx.fillStyle = '#B8977A'; ctx.font = `32px ${FONT}`;
+  ctx.fillText('"주의 말씀을 내 마음에 두었나이다" · 시 119:11', cx, 1185);
+
+  _shareImgName = `암송챌린지_${challenge.name}_${d.date}.png`;
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+
+function flashButton(btn, text) {
+  if (!btn) return;
+  if (!btn.dataset.orig) btn.dataset.orig = btn.textContent;
+  btn.textContent = text;
+  clearTimeout(btn._flashTimer);
+  btn._flashTimer = setTimeout(() => { btn.textContent = btn.dataset.orig; }, 2500);
+}
+
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+// 이미지 → 클립보드 복사 (카톡 입력창에 붙여넣기). 안 되면 공유창 → 저장 순으로 대체.
+async function copyResultImage(btn) {
+  if (!_shareImgPromise) return;
+  try {
+    if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('unsupported');
+    // iOS Safari는 클릭 직후에 write가 호출돼야 하므로 Promise를 그대로 넘긴다
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': _shareImgPromise })]);
+    flashButton(btn, '✓ 이미지 복사됨 · 카톡에 붙여넣기');
+    return;
+  } catch (e) { /* 아래 대체 방식으로 */ }
+  const blob = await _shareImgPromise;
+  const file = new File([blob], _shareImgName, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  downloadBlob(blob, _shareImgName);
+  flashButton(btn, '✓ 이미지 저장됨 · 카톡에서 사진으로 보내기');
 }
 
 // ════════════════════════════════════
@@ -1322,9 +1586,18 @@ function displayResults(results) {
   const isPassed      = accuracy >= 95;
   recordChallengeResult(isPassed, accRound);
 
-  // 합격/불합격
+  // 합격/불합격 (챌린지는 성공/다시 도전)
+  _lastPassed = isPassed;
+  const isCh = isChallengeRun();
   const pfEl = document.getElementById('pfBadge');
-  pfEl.textContent = isPassed ? '✅  합  격' : '❌  불합격';
+  pfEl.textContent = passLabel(isPassed);
+  document.getElementById('pfTitle').textContent = isPassed
+    ? (isCh ? '오늘 암송을 해냈어요' : '합격을 축하합니다')
+    : (isCh ? '조금만 더 하면 돼요' : '아쉽게 기준에 못 미쳤어요');
+  animateResultRing(accRound, isPassed);
+  const word = isCh ? '성공' : '합격';
+  document.getElementById('thresholdText').innerHTML = `${word} 기준 : 전체 글자 수의 <strong>95% 이상</strong>`;
+  document.getElementById('thresholdLabel').textContent = `95% ${word}선`;
   pfEl.className   = 'pf-badge ' + (isPassed ? 'pass' : 'fail');
   const banner = document.getElementById('passBanner');
   banner.classList.toggle('is-pass', isPassed);
@@ -1338,6 +1611,7 @@ function displayResults(results) {
     `${name}  ·  ${document.getElementById('contestName').value}  ·  ${document.getElementById('bibleBook').value} ${document.getElementById('bibleChapter').value}`;
   const splitEl = document.getElementById('splitScore');
   const sp = splitAccuracy(results);
+  _shareImgPromise = isCh ? makeShareImage(accRound, isPassed, sp) : null;
   splitEl.innerHTML = sp.review != null
     ? `<span>✦ 새 구절 ${sp.fresh}%</span><span>복습 구절 ${sp.review}%</span>`
     : '';
@@ -1398,6 +1672,46 @@ function displayResults(results) {
   setTimeout(()=>document.getElementById('resultSection').scrollIntoView({behavior:'smooth',block:'start'}), 80);
 }
 
+// 정확도 링 채우기 + 숫자 카운트업, 성공 시 컨페티
+function animateResultRing(acc, isPassed) {
+  const ring = document.getElementById('pfRing');
+  const valEl = document.getElementById('pfRingValue');
+  const C = 2 * Math.PI * 52;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ring.style.transition = 'none';
+  ring.style.strokeDashoffset = C;
+  ring.getBoundingClientRect(); // 초기 상태 반영 후 애니메이션 시작
+  ring.style.transition = '';
+  requestAnimationFrame(() => { ring.style.strokeDashoffset = C * (1 - Math.min(100, acc) / 100); });
+
+  const fmt = v => (Math.round(v * 10) / 10).toString();
+  if (reduce) { valEl.textContent = fmt(acc); }
+  else {
+    const t0 = performance.now(), dur = 1100;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      valEl.textContent = fmt(acc * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const box = document.getElementById('pfConfetti');
+  box.innerHTML = '';
+  if (!isPassed || reduce) return;
+  const colors = ['#34D399', '#FBBF24', '#60A5FA', '#F472B6', '#C9A84C'];
+  for (let i = 0; i < 36; i++) {
+    const p = document.createElement('i');
+    p.style.left = `${Math.random() * 100}%`;
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty('--dx', `${(Math.random() - 0.5) * 120}px`);
+    p.style.setProperty('--rot', `${(Math.random() - 0.5) * 720}deg`);
+    p.style.animationDelay = `${0.25 + Math.random() * 0.5}s`;
+    box.appendChild(p);
+  }
+  setTimeout(() => { box.innerHTML = ''; }, 3000);
+}
+
 function buildDiffHtml(ops) {
   return ops.map(op => {
     if (op.t==='=') return `<span class="diff-correct">${escHtml(op.s)}</span>`;
@@ -1428,6 +1742,8 @@ function updateResultActions(isPassed) {
   const name = getParticipantName() || '참가자';
   const msg = document.getElementById('resultCtaMsg');
   const cta = document.getElementById('resultCta');
+  // 챌린지에서는 결과 메일 전송을 쓰지 않음
+  document.getElementById('bottomMailBtn').style.display = isChallengeRun() ? 'none' : '';
   if (appMode === 'challenge' && challenge && challengeDayIndex != null) {
     const next = challenge.days.findIndex((d, i) => i > challengeDayIndex && !d.passed);
     const leftover = challenge.days.findIndex(d => !d.passed);
@@ -1436,14 +1752,15 @@ function updateResultActions(isPassed) {
         ? `${name} 님, 이 날 일정을 완료했습니다. 챌린지의 모든 날을 마쳤습니다.`
         : `${name} 님, 이 날 일정을 완료했습니다. 다음 날 구절로 이어가거나 일정으로 돌아가세요.`;
       cta.innerHTML = `
+        <button class="btn btn-kakao" onclick="copyResultImage(this)">🖼 결과 카드 복사</button>
         ${next >= 0 ? `<button class="btn btn-gold" onclick="startChallengeDay(${next})">다음 날 암송 →</button>` : ''}
-        <button class="btn btn-pass" onclick="backToChallengeHome()">일정으로</button>
-        <button class="btn btn-mail" onclick="openMailModal()">✉ 결과 메일 전송</button>`;
+        <button class="btn btn-pass" onclick="backToChallengeHome()">일정으로</button>`;
     } else {
       msg.textContent = `${name} 님, 아직 95%에 이르지 못했습니다. 틀린 구절을 다시 암송하면 이날 일정을 완료할 수 있습니다.`;
       cta.innerHTML = `
         <button class="btn btn-crimson" onclick="retryWrongVerses()">틀린 구절 다시 입력</button>
         <button class="btn btn-ghost" onclick="reviewErrors()">오류 구절 펼쳐 보기</button>
+        <button class="btn btn-kakao" onclick="copyResultImage(this)">🖼 결과 카드 복사</button>
         <button class="btn btn-ghost" onclick="backToChallengeHome()">일정으로</button>`;
     }
     return;
@@ -1554,9 +1871,7 @@ function openMailModal() {
   const name    = getParticipantName();
   const contest = document.getElementById('contestName').value;
   const acc     = document.getElementById('scoreMain').textContent;
-  const pass    = document.getElementById('pfBadge').textContent.trim().includes('합격') &&
-                  !document.getElementById('pfBadge').textContent.trim().includes('불')
-                  ? '합격' : '불합격';
+  const pass    = passLabel(_lastPassed);
   document.getElementById('mailPreviewSubject').textContent =
     `[${contest}] ${name} 채점결과 – ${acc} (${pass})`;
 
@@ -1630,8 +1945,7 @@ async function sendMail() {
     const book    = document.getElementById('bibleBook').value;
     const chapter = document.getElementById('bibleChapter').value;
     const acc     = document.getElementById('scoreMain').textContent;
-    const pfText  = document.getElementById('pfBadge').textContent.trim();
-    const pass    = pfText.includes('불합격') ? '불합격' : '합격';
+    const pass    = passLabel(_lastPassed);
 
     // 구절별 요약 생성
     const verseLines = (_lastResults || []).map(r =>

@@ -358,6 +358,36 @@
   .result-card.visible { display: block; }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 
+  /* 빈칸 넣기 */
+  .blank-list { display: flex; flex-direction: column; gap: 4px; }
+  .blank-verse {
+    display: flex; gap: 8px; align-items: baseline;
+    padding: 10px 2px; border-bottom: 1px solid rgba(201,168,76,0.15);
+    font-size: 1rem; line-height: 2.5; color: var(--ink);
+  }
+  .blank-verse:last-child { border-bottom: none; }
+  .blank-ref { font-family: 'Nanum Myeongjo', serif; font-weight: 800; color: var(--gold-dark); min-width: 2.1em; flex-shrink: 0; }
+  .blank-text { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+  .blank-in {
+    display: inline-block; vertical-align: baseline;
+    width: calc(var(--n, 1) * 1.1em + 14px); max-width: 100%;
+    font: inherit; font-size: 16px; /* iOS 확대 방지 */
+    padding: 1px 6px; margin: 0 1px; line-height: 1.6;
+    text-align: center; color: var(--ink);
+    border: none; border-bottom: 2px solid var(--gold); border-radius: 4px 4px 0 0;
+    background: rgba(201,168,76,0.12); outline: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .blank-in:focus { background: #fff; border-bottom-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(201,168,76,0.18); }
+  .blank-in.ok  { background: var(--correct-bg); border-bottom-color: var(--correct); color: var(--correct); }
+  .blank-in.err { background: var(--wrong-bg); border-bottom-color: var(--wrong); color: var(--wrong); }
+  .blank-ans {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; line-height: 1.4;
+    color: var(--correct); background: var(--correct-bg); border-radius: 8px;
+    padding: 0 6px; margin: 0 3px 0 1px; vertical-align: 2px;
+  }
+  .blank-progress { display: block; margin-top: 4px; font-weight: 700; color: var(--gold-dark); }
+
   /* 결과 히어로: 정확도 링 + 상태 배지 + 제목 */
   .pass-banner {
     --pf-accent: #059669; --pf-soft: #ECFDF5; --pf-glow: rgba(16,185,129,0.22);
@@ -489,7 +519,7 @@
   @media print {
     body { background: white; }
     .card { box-shadow: none; border: 1px solid #ccc; }
-    .btn-row, .result-cta, .result-cta-msg, .mode-tabs, #setupSection, #inputSection, #challengeSection, #studySection { display: none !important; }
+    .btn-row, .result-cta, .result-cta-msg, .mode-tabs, #setupSection, #inputSection, #challengeSection, #studySection, #blankSection { display: none !important; }
     .result-card { display: block !important; }
   }
 </style>
@@ -506,6 +536,7 @@
   <div class="mode-tabs">
     <button type="button" class="mode-tab active" id="tabContest" onclick="setMode('contest')">암송대회</button>
     <button type="button" class="mode-tab" id="tabChallenge" onclick="setMode('challenge')">일자별 챌린지</button>
+    <button type="button" class="mode-tab" id="tabBlank" onclick="setMode('blank')">빈칸 넣기</button>
   </div>
 
   <!-- 챌린지 -->
@@ -603,6 +634,37 @@
       <div class="btn-row">
         <button class="btn btn-gold" onclick="beginChallengeRecitation()">암송 시작 →</button>
         <button class="btn btn-ghost" onclick="backToChallengeHome()">← 일정으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 빈칸 넣기 -->
+  <div class="card" id="blankSection" style="display:none;">
+    <div class="card-header">
+      <div class="step-badge">✎</div>
+      <h2 id="blankTitle">빈칸 넣기</h2>
+    </div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-col">
+          <label>참가자 이름 <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="blankName" placeholder="이름 입력" autocomplete="name">
+        </div>
+        <div class="form-col">
+          <label>범위</label>
+          <select id="blankSet" onchange="renderBlankSheet()">
+            <option value="ps119_33_64" selected>시편 119:33-64 (2차)</option>
+          </select>
+        </div>
+      </div>
+      <div class="setup-hint" style="margin-top:0;margin-bottom:14px;">
+        빈칸에 들어갈 글자를 입력하세요. 빈칸 글자 수 기준 <strong>95% 이상</strong>이면 합격입니다.
+        <span class="blank-progress" id="blankProgress"></span>
+      </div>
+      <div id="blankList" class="blank-list"></div>
+      <div class="btn-row">
+        <button class="btn btn-crimson" onclick="checkBlanks()">⚖ 채점하기</button>
+        <button class="btn btn-ghost" onclick="clearBlanks()">전체 지우기</button>
       </div>
     </div>
   </div>
@@ -718,9 +780,9 @@
       <div class="stat-box"><div class="stat-value" id="statTotal">0</div><div class="stat-label">전체 구절</div></div>
       <div class="stat-box"><div class="stat-value" id="statCorrect" style="color:var(--correct)">0</div><div class="stat-label">완전 정답 구절</div></div>
       <div class="stat-box"><div class="stat-value" id="statWrong" style="color:var(--wrong)">0</div><div class="stat-label">오류 구절</div></div>
-      <div class="stat-box"><div class="stat-value" id="statTotalChars">0</div><div class="stat-label">전체 글자 수</div></div>
-      <div class="stat-box"><div class="stat-value" id="statCorrectChars" style="color:var(--correct)">0</div><div class="stat-label">맞은 글자 수</div></div>
-      <div class="stat-box"><div class="stat-value" id="statWrongChars" style="color:var(--wrong)">0</div><div class="stat-label">틀린 글자 수</div></div>
+      <div class="stat-box"><div class="stat-value" id="statTotalChars">0</div><div class="stat-label" id="lblTotalChars">전체 글자 수</div></div>
+      <div class="stat-box"><div class="stat-value" id="statCorrectChars" style="color:var(--correct)">0</div><div class="stat-label" id="lblCorrectChars">맞은 글자 수</div></div>
+      <div class="stat-box"><div class="stat-value" id="statWrongChars" style="color:var(--wrong)">0</div><div class="stat-label" id="lblWrongChars">틀린 글자 수</div></div>
     </div>
     <div class="progress-wrap">
       <div class="progress-labels">
@@ -878,6 +940,51 @@ const PRESETS = {
   }
 };
 
+// ════════════════════════════════════
+//  빈칸 넣기 데이터 (□ = 빈칸 한 글자)
+//  시편119(2차)_빈칸넣기.pdf 와 동일한 위치
+// ════════════════════════════════════
+const BLANK_SETS = {
+  ps119_33_64: {
+    title: '시편 119:33-64 빈칸 넣기', book: '시편', chapter: '119편 33~64절',
+    start: 33, from: 32,
+    masks: [
+      '□□□여 □의 □□들의 □를 내□ □□□□□ 내□ □까지 □□□이다',
+      '나□ □□금 □닫□ 하여 □□서 내가 □의 □을 □□하며 □□으로 □□리이다',
+      '□로 □여□ 주의 □□□의 □로 □□게 하소서 □□ 이□ □□□□이니이다',
+      '□ □□을 □의 □□들에게 □□게 하시고 □□으로 □하지 □□ 하소서',
+      '내 □을 □□□ □□한 것을 □지 말게 □□고 □의 □에서 나를 □□□게 하소서',
+      '□를 □□하게 하는 □의 □□을 □의 □□게 □우□서',
+      '□□ □□□하는 □□을 내게□ □나게 하소서 □□ □례들은 □□□이□□다',
+      '내□ 주의 □□들을 □□하였사□니 주의 □로 □□ 살아나게 하소서',
+      '여□□여 주의 □□대로 □의 □□□□과 주의 □□을 □□ 임하□ □소서',
+      '그리하시면 □□ 나를 □□□는 자들에게 □□할 □이 있사□□□ 내가 □의 말씀□ 의□□이니이다',
+      '□□의 말□이 내 □에□ 조금도 □□지 말게 하□□ 내가 주의 □□를 □□음이□이다',
+      '내가 주의 □□을 □□ 지키리□□ □□히 지키리이다',
+      '□□ 주의 □□□을 □□였사□□ 자□□게 □□갈 것이오며',
+      '□ 왕들 □에서 □의 □□들을 말할 □에 □치□ 당하지 □□□겠사오며',
+      '□가 □□하는 주의 □명□을 □□□ □□워하며',
+      '또 내가 □□하는 주의 □□들을 □□여 □ 손을 □고 주의 □□들을 □□ □리로 □□리리이다',
+      '주의 □에□ 하신 □□□ □□하소서 □□□ □□ 소망을 □□게 □셨나이다',
+      '이 □□은 □의 □□ 중의 □□라 주의 □□이 □를 □□셨기 □문이니이다',
+      '□□한 □들이 □를 심히 □□하였□□ 나는 주의 □을 □□□ 아니하□□이다',
+      '□□□여 주의 □ □□들을 내가 □□하고 □□□ □□하였나이다',
+      '주의 □□을 □린 □□들로 □□암아 내가 □□한 □□에 □로□혔나이다',
+      '□□ 나그네 된 □□서 주의 □□들□ 나의 □□가 되었나이다',
+      '여호와여 내가 □에 □의 □□을 □□하고 □□ □을 지켰나이다',
+      '□ □유는 □□이니 □ 주의 □도□을 지□ 것이니이다',
+      '여호와는 나의 □□이시니 나는 □의 말씀을 □□□라 하였나이다',
+      '내가 □□으로 □께 □□하였□오니 □□ □□대로 내게 □□를 □푸□서',
+      '내가 내 □□를 □□하고 □의 □□들을 □□여 □ □□을 □□켰사오며',
+      '주의 □□□을 □키□에 □□□ 하고 □□하지 □□□□□이다',
+      '□□들의 □이 내게 □□ □혔□지라도 나는 □□ □□ 잊□ 아니하였나이다',
+      '내가 □의 의□□ 규□들□ □□암아 □□에 일□□ 주께 □□하리이다',
+      '□□ 주를 □□하는 □든 □들□ 주의 법도□□ □□는 자들의 □□라',
+      '여호와여 □의 □□하심이 □에 □만□였사□니 □의 □례□로 □를 □□치소서'
+    ]
+  }
+};
+
 window.addEventListener('DOMContentLoaded', () => {
   applyPreset();
   initChallenge();
@@ -957,7 +1064,10 @@ function setMode(mode) {
   challengeDayIndex = null;
   document.getElementById('tabContest').classList.toggle('active', mode === 'contest');
   document.getElementById('tabChallenge').classList.toggle('active', mode === 'challenge');
+  document.getElementById('tabBlank').classList.toggle('active', mode === 'blank');
   document.getElementById('challengeSection').style.display = mode === 'challenge' ? 'block' : 'none';
+  document.getElementById('blankSection').style.display = mode === 'blank' ? 'block' : 'none';
+  if (mode === 'blank' && !blankData) renderBlankSheet();
   document.getElementById('studySection').style.display = 'none';
   document.getElementById('inputSection').style.display = 'none';
   document.getElementById('resultSection').classList.remove('visible');
@@ -980,6 +1090,131 @@ function setMode(mode) {
   }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+// ════════════════════════════════════
+//  빈칸 넣기
+// ════════════════════════════════════
+let blankData = null; // [{ ref, text, parts:[{t:'text', s} | {t:'blank', ans, id}] }]
+
+function verseBody(line) {
+  return line.replace(/^\d+절[:：.\s]*/, '').trim();
+}
+// 마스크와 본문을 맞춰 빈칸 덩어리(연속 □)로 분해
+function buildBlankData(key) {
+  const set = BLANK_SETS[key];
+  let blankId = 0;
+  return set.masks.map((mask, i) => {
+    const text = verseBody(RAW_PS119[set.from + i]);
+    if (text.length !== mask.length) console.warn('빈칸 마스크 길이 불일치', set.start + i);
+    const parts = [];
+    let k = 0;
+    while (k < mask.length) {
+      if (mask[k] === '□') {
+        let e = k; while (e < mask.length && mask[e] === '□') e++;
+        parts.push({ t: 'blank', ans: text.slice(k, e), id: blankId++ });
+        k = e;
+      } else {
+        let e = k; while (e < mask.length && mask[e] !== '□') e++;
+        parts.push({ t: 'text', s: text.slice(k, e) });
+        k = e;
+      }
+    }
+    return { ref: `${set.start + i}절`, num: set.start + i, text, parts };
+  });
+}
+function renderBlankSheet() {
+  const key = document.getElementById('blankSet').value;
+  const set = BLANK_SETS[key];
+  blankData = buildBlankData(key);
+  document.getElementById('blankTitle').textContent = set.title;
+  document.getElementById('blankList').innerHTML = blankData.map(v => `
+    <div class="blank-verse">
+      <span class="blank-ref">${v.num}.</span>
+      <span class="blank-text">${v.parts.map(p => p.t === 'text'
+        ? escHtml(p.s)
+        : `<input class="blank-in" id="blank-${p.id}" style="--n:${p.ans.length}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" aria-label="${v.num}절 빈칸 ${p.ans.length}글자" oninput="onBlankInput(this)" onkeydown="blankKey(event, ${p.id})">`
+      ).join('')}</span>
+    </div>`).join('');
+  updateBlankProgress();
+}
+function blankInputs() {
+  return blankData.flatMap(v => v.parts.filter(p => p.t === 'blank'));
+}
+function updateBlankProgress() {
+  const all = blankInputs();
+  const total = all.reduce((s, p) => s + p.ans.length, 0);
+  const filled = all.filter(p => document.getElementById(`blank-${p.id}`).value.trim()).length;
+  document.getElementById('blankProgress').textContent = `입력 ${filled} / ${all.length}곳 · 빈칸 ${total}글자`;
+}
+function onBlankInput(el) {
+  el.classList.remove('ok', 'err');
+  const ans = el.nextElementSibling;
+  if (ans && ans.classList.contains('blank-ans')) ans.remove();
+  updateBlankProgress();
+}
+function blankKey(e, id) {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  const next = document.getElementById(`blank-${id + 1}`);
+  if (next) next.focus();
+}
+function clearBlanks() {
+  if (!blankData) return;
+  blankInputs().forEach(p => {
+    const el = document.getElementById(`blank-${p.id}`);
+    el.value = '';
+    onBlankInput(el);
+  });
+  document.getElementById('resultSection').classList.remove('visible');
+}
+function checkBlanks() {
+  const name = document.getElementById('blankName').value.trim();
+  if (!name) {
+    alert('참가자 이름을 입력해주세요.');
+    document.getElementById('blankName').focus();
+    return;
+  }
+  document.getElementById('participantName').value = name;
+  const strip = s => s.replace(/\s+/g, '');
+  const results = blankData.map(v => {
+    let dist = 0, refLen = 0, filled = '';
+    v.parts.forEach(p => {
+      if (p.t === 'text') { filled += p.s; return; }
+      const el = document.getElementById(`blank-${p.id}`);
+      const inp = strip(el.value);
+      // 빈칸 글자 기준: 틀린 글자 수는 그 빈칸 글자 수를 넘지 않음
+      const wrong = Math.min(p.ans.length, editDistance(p.ans, inp));
+      dist += wrong; refLen += p.ans.length;
+      filled += inp || '＿'.repeat(p.ans.length);
+      el.classList.remove('ok', 'err');
+      el.classList.add(wrong === 0 ? 'ok' : 'err');
+      const old = el.nextElementSibling;
+      if (old && old.classList.contains('blank-ans')) old.remove();
+      if (wrong) el.insertAdjacentHTML('afterend', `<span class="blank-ans">${escHtml(p.ans)}</span>`);
+    });
+    return {
+      ref: v.ref, refText: v.text, inputText: filled,
+      dist, ops: charDiff(v.text, filled), correct: dist === 0, refLen
+    };
+  });
+  updateBlankProgress();
+  displayResults(results);
+}
+function retryWrongBlanks() {
+  document.getElementById('resultSection').classList.remove('visible');
+  document.querySelectorAll('#blankList .blank-ans').forEach(el => el.remove()); // 다시 풀 때는 정답 숨김
+  const firstWrong = document.querySelector('#blankList .blank-in.err');
+  if (firstWrong) {
+    firstWrong.focus();
+    firstWrong.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    document.getElementById('blankSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+function restartBlanks() {
+  clearBlanks();
+  document.getElementById('blankSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function applyChallengePreset() {
   const key = document.getElementById('challengePreset').value;
   const p = PRESETS[key];
@@ -1607,8 +1842,15 @@ function displayResults(results) {
   // 점수
   document.getElementById('scoreMain').textContent = `${accRound}%`;
   const name = getParticipantName();
-  document.getElementById('scoreSub').textContent =
-    `${name}  ·  ${document.getElementById('contestName').value}  ·  ${document.getElementById('bibleBook').value} ${document.getElementById('bibleChapter').value}`;
+  const isBlank = appMode === 'blank';
+  document.getElementById('scoreSub').textContent = isBlank
+    ? `${name}  ·  ${BLANK_SETS[document.getElementById('blankSet').value].title}`
+    : `${name}  ·  ${document.getElementById('contestName').value}  ·  ${document.getElementById('bibleBook').value} ${document.getElementById('bibleChapter').value}`;
+  const unit = isBlank ? '빈칸' : '글자 수';
+  document.getElementById('lblTotalChars').textContent = `전체 ${unit}`;
+  document.getElementById('lblCorrectChars').textContent = `맞은 ${unit}`;
+  document.getElementById('lblWrongChars').textContent = `틀린 ${unit}`;
+  if (isBlank) document.getElementById('thresholdText').innerHTML = '합격 기준 : 전체 빈칸 글자의 <strong>95% 이상</strong>';
   const splitEl = document.getElementById('splitScore');
   const sp = splitAccuracy(results);
   _shareImgPromise = isCh ? makeShareImage(accRound, isPassed, sp) : null;
@@ -1742,8 +1984,22 @@ function updateResultActions(isPassed) {
   const name = getParticipantName() || '참가자';
   const msg = document.getElementById('resultCtaMsg');
   const cta = document.getElementById('resultCta');
-  // 챌린지에서는 결과 메일 전송을 쓰지 않음
-  document.getElementById('bottomMailBtn').style.display = isChallengeRun() ? 'none' : '';
+  // 챌린지·빈칸 넣기에서는 결과 메일 전송을 쓰지 않음
+  document.getElementById('bottomMailBtn').style.display = (isChallengeRun() || appMode === 'blank') ? 'none' : '';
+  if (appMode === 'blank') {
+    if (isPassed) {
+      msg.textContent = `${name} 님, 빈칸 넣기 합격입니다.`;
+      cta.innerHTML = `
+        <button class="btn btn-gold" onclick="restartBlanks()">처음부터 다시 풀기</button>
+        <button class="btn btn-ghost" onclick="window.print()">🖨 인쇄하기</button>`;
+    } else {
+      msg.textContent = `${name} 님, 아직 95%에 이르지 못했습니다. 틀린 빈칸을 다시 채워 보세요.`;
+      cta.innerHTML = `
+        <button class="btn btn-crimson" onclick="retryWrongBlanks()">틀린 빈칸 다시 입력</button>
+        <button class="btn btn-ghost" onclick="reviewErrors()">오류 구절 펼쳐 보기</button>`;
+    }
+    return;
+  }
   if (appMode === 'challenge' && challenge && challengeDayIndex != null) {
     const next = challenge.days.findIndex((d, i) => i > challengeDayIndex && !d.passed);
     const leftover = challenge.days.findIndex(d => !d.passed);
@@ -1836,6 +2092,7 @@ function nextParticipant() {
 }
 
 function goToInput() {
+  if (appMode === 'blank') { retryWrongBlanks(); return; }
   document.getElementById('resultSection').classList.remove('visible');
   document.getElementById('inputSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -1849,6 +2106,7 @@ function resetSetup() {
   document.getElementById('resultSection').classList.remove('visible');
 }
 function resetAll() {
+  if (appMode === 'blank') { restartBlanks(); return; }
   resetSetup();
   document.getElementById('participantName').value = '';
   verses = [];

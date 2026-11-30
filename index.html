@@ -243,6 +243,47 @@
   }
   .study-verse:last-child { border-bottom: none; }
   .study-ref { font-family: 'Nanum Myeongjo', serif; font-weight: 700; color: var(--gold-dark); margin-right: 8px; }
+  .study-group-title {
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-light);
+    margin: 14px 0 4px; display: flex; align-items: center; gap: 8px;
+  }
+  .study-group-title:first-child { margin-top: 0; }
+  .study-group-title::after { content: ''; flex: 1; height: 1px; background: rgba(201,168,76,0.25); }
+  .study-verse.review { font-size: 0.86rem; color: var(--ink-light); opacity: 0.85; padding: 7px 0; }
+  .study-verse.new {
+    background: rgba(201,168,76,0.13); border: 1px solid rgba(201,168,76,0.45);
+    border-left: 4px solid var(--gold); border-radius: 3px;
+    padding: 10px 12px; margin: 6px 0; color: var(--ink); font-weight: 500;
+  }
+  .study-verse.new:last-child { border-bottom: 1px solid rgba(201,168,76,0.45); }
+  .tag-new, .tag-review {
+    display: inline-block; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.05em;
+    padding: 1px 7px; border-radius: 9px; margin-right: 6px; vertical-align: 2px;
+  }
+  .tag-new { background: var(--gold); color: var(--ink); }
+  .tag-review { background: rgba(107,79,42,0.12); color: var(--ink-light); }
+  .review-mode { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .review-mode button {
+    font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    padding: 6px 12px; border-radius: 16px;
+    border: 1px solid rgba(201,168,76,0.45); background: transparent; color: var(--ink-light);
+  }
+  .review-mode button.active { background: var(--gold); border-color: var(--gold-dark); color: var(--ink); }
+  .verse-item.review { background: rgba(107,79,42,0.04); border-style: dashed; }
+  .verse-item.new { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,168,76,0.15); }
+  .verse-list-divider {
+    font-size: 0.76rem; font-weight: 700; color: var(--gold-dark); letter-spacing: 0.06em;
+    display: flex; align-items: center; gap: 8px; margin-top: 6px;
+  }
+  .verse-list-divider::after { content: ''; flex: 1; height: 1px; background: rgba(201,168,76,0.35); }
+  .hint-btn {
+    font-family: inherit; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    padding: 2px 8px; border-radius: 10px; margin-left: auto;
+    border: 1px solid rgba(201,168,76,0.45); background: transparent; color: var(--gold-dark);
+  }
+  .verse-hint { padding: 6px 14px 0; font-size: 0.8rem; color: var(--ink-light); }
+  .split-score { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .split-score span { font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 10px; background: rgba(201,168,76,0.14); color: var(--ink-mid); }
 
   /* ── Modal ── */
   .modal-overlay {
@@ -494,6 +535,14 @@
     </div>
     <div class="card-body">
       <div class="setup-hint" style="margin-top:0;margin-bottom:12px;">먼저 구절을 읽고 마음에 새긴 뒤, 암송을 시작하세요. 암송이 시작되면 본문은 가려집니다.</div>
+      <div id="reviewModeBox" style="display:none;">
+        <label>함께 암송할 범위</label>
+        <div class="review-mode" id="reviewModeButtons">
+          <button type="button" data-mode="new" onclick="setReviewMode('new')">새 구절만</button>
+          <button type="button" data-mode="recent" onclick="setReviewMode('recent')">어제 구절 + 새 구절</button>
+          <button type="button" data-mode="all" onclick="setReviewMode('all')">누적 전체</button>
+        </div>
+      </div>
       <div id="studyVerseList"></div>
       <div class="btn-row">
         <button class="btn btn-gold" onclick="beginChallengeRecitation()">암송 시작 →</button>
@@ -590,6 +639,7 @@
       <div class="score-label">글자 정확도</div>
       <div class="score-main" id="scoreMain">—</div>
       <div class="score-sub" id="scoreSub"></div>
+      <div class="split-score" id="splitScore"></div>
       <div class="score-threshold">합격 기준 : 전체 글자 수의 <strong>95% 이상</strong></div>
     </div>
     <div class="stats-grid">
@@ -1015,25 +1065,65 @@ function startChallengeDay(i) {
   if (!challenge || i < 0 || i >= challenge.days.length) return;
   challengeDayIndex = i;
   const d = challenge.days[i];
-  verses = challenge.verses.slice(d.from, d.to);
   document.getElementById('participantName').value = challenge.name;
   document.getElementById('bibleBook').value = challenge.book;
-  document.getElementById('bibleChapter').value = `${challenge.chapter} · ${verseRangeLabel(verses)}`;
   document.getElementById('contestName').value = `${challenge.name} 암송 챌린지`;
   document.getElementById('challengeSection').style.display = 'none';
   document.getElementById('setupSection').style.display = 'none';
   document.getElementById('inputSection').style.display = 'none';
   document.getElementById('resultSection').classList.remove('visible');
   document.getElementById('studyTitle').textContent =
-    `${formatKoDate(d.date)} · ${verseRangeLabel(verses)}`;
-  document.getElementById('studyVerseList').innerHTML = verses.map(v =>
-    `<div class="study-verse"><span class="study-ref">${escHtml(v.ref)}</span>${escHtml(v.text)}</div>`
-  ).join('');
+    `${formatKoDate(d.date)} · 새 구절 ${verseRangeLabel(challenge.verses.slice(d.from, d.to))}`;
+  document.getElementById('reviewModeBox').style.display = d.from > 0 ? 'block' : 'none';
+  renderStudyList();
   document.getElementById('studySection').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+// 암송 범위: 'new' 새 구절만 / 'recent' 어제+오늘 / 'all' 누적 전체
+function currentReviewMode() {
+  return (challenge && challenge.reviewMode) || 'all';
+}
+function setReviewMode(mode) {
+  if (!challenge) return;
+  challenge.reviewMode = mode;
+  persistChallenge();
+  renderStudyList();
+}
+// 이날 암송할 구절 목록 (복습 구절 + 새 구절), 각 항목에 원본 인덱스와 구분 표시
+function challengeSessionVerses(dayIdx) {
+  const d = challenge.days[dayIdx];
+  const mode = currentReviewMode();
+  let start = d.from;
+  if (mode === 'all') start = 0;
+  else if (mode === 'recent' && dayIdx > 0) start = challenge.days[dayIdx - 1].from;
+  return challenge.verses.slice(start, d.to).map((v, k) => {
+    const gIdx = start + k;
+    return { ref: v.ref, text: v.text, gIdx, isNew: gIdx >= d.from };
+  });
+}
+function renderStudyList() {
+  if (!challenge || challengeDayIndex == null) return;
+  const mode = currentReviewMode();
+  document.querySelectorAll('#reviewModeButtons button').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === mode));
+  const list = challengeSessionVerses(challengeDayIndex);
+  const review = list.filter(v => !v.isNew);
+  const fresh = list.filter(v => v.isNew);
+  const row = (v, cls) =>
+    `<div class="study-verse ${cls}">${v.isNew ? '<span class="tag-new">NEW</span>' : ''}<span class="study-ref">${escHtml(v.ref)}</span>${escHtml(v.text)}</div>`;
+  let html = '';
+  if (review.length) {
+    html += `<div class="study-group-title">복습 구절 · ${verseRangeLabel(review)} (${review.length}절)</div>`;
+    html += review.map(v => row(v, 'review')).join('');
+  }
+  html += `<div class="study-group-title">오늘의 새 구절 · ${verseRangeLabel(fresh)} (${fresh.length}절)</div>`;
+  html += fresh.map(v => row(v, 'new')).join('');
+  document.getElementById('studyVerseList').innerHTML = html;
+}
 function beginChallengeRecitation() {
   document.getElementById('studySection').style.display = 'none';
+  verses = challengeSessionVerses(challengeDayIndex);
+  document.getElementById('bibleChapter').value = `${challenge.chapter} · ${verseRangeLabel(verses)}`;
   buildInputUI();
   document.getElementById('inputSection').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1053,6 +1143,17 @@ function recordChallengeResult(isPassed, accRound) {
   d.accuracy = accRound;
   if (isPassed) d.passed = true;
   persistChallenge();
+}
+function splitAccuracy(results) {
+  const acc = list => {
+    const total = list.reduce((s, r) => s + r.refLen, 0);
+    const wrong = list.reduce((s, r) => s + r.dist, 0);
+    return total ? Math.round(Math.max(0, total - wrong) / total * 1000) / 10 : null;
+  };
+  return {
+    fresh: acc(results.filter(r => r.isNew)),
+    review: acc(results.filter(r => r.isNew === false))
+  };
 }
 
 // ════════════════════════════════════
@@ -1093,19 +1194,44 @@ function setupVerses() {
 function buildInputUI() {
   const list = document.getElementById('verseInputList');
   list.innerHTML = '';
+  const isChallenge = appMode === 'challenge' && challengeDayIndex != null;
+  const hasReview = verses.some(v => v.isNew === false);
   verses.forEach((v, i) => {
+    if (hasReview && (i === 0 || v.isNew !== verses[i - 1].isNew)) {
+      const sep = document.createElement('div');
+      sep.className = 'verse-list-divider';
+      sep.textContent = v.isNew ? '✦ 오늘의 새 구절' : '복습 구절';
+      list.appendChild(sep);
+    }
     const div = document.createElement('div');
-    div.className = 'verse-item';
+    div.className = 'verse-item' + (hasReview ? (v.isNew ? ' new' : ' review') : '');
+    const tag = hasReview ? (v.isNew ? '<span class="tag-new">NEW</span>' : '<span class="tag-review">복습</span>') : '';
     div.innerHTML = `
       <div class="verse-header">
-        <span class="verse-num">${v.ref}</span>
+        ${tag}<span class="verse-num">${v.ref}</span>
+        ${isChallenge ? `<button type="button" class="hint-btn" onclick="toggleHint(${i})">힌트</button>` : ''}
         <span class="verse-status pending" id="vstatus-${i}">대기</span>
       </div>
+      <div class="verse-hint" id="vhint-${i}" style="display:none;"></div>
       <textarea class="verse-textarea" id="vinput-${i}"
         placeholder="${v.ref} 암송 내용을 입력하세요…" rows="2"
         oninput="onVerseInput(${i})"></textarea>`;
     list.appendChild(div);
   });
+}
+// 힌트: 누를 때마다 어절을 하나씩 더 보여줌 (마지막 단계에서 숨김)
+function toggleHint(i) {
+  const el = document.getElementById(`vhint-${i}`);
+  const words = (verses[i].text || '').split(/\s+/).filter(Boolean);
+  const shown = (parseInt(el.dataset.n || '0', 10) + 1);
+  if (shown > Math.min(3, words.length)) {
+    el.dataset.n = '0';
+    el.style.display = 'none';
+    return;
+  }
+  el.dataset.n = String(shown);
+  el.textContent = `💡 ${words.slice(0, shown).join(' ')} …`;
+  el.style.display = 'block';
 }
 
 function onVerseInput(i) {
@@ -1166,7 +1292,7 @@ function checkAll() {
     const st = document.getElementById(`vstatus-${i}`);
     if (correct) { st.textContent = '✓ 정답';       st.className = 'verse-status correct'; }
     else         { st.textContent = `✗ ${dist}자 오류`; st.className = 'verse-status wrong'; }
-    return { ref:v.ref, refText:v.text, inputText:inputRaw, dist, ops, correct, refLen:refNorm.length };
+    return { ref:v.ref, refText:v.text, inputText:inputRaw, dist, ops, correct, refLen:refNorm.length, isNew:v.isNew };
   });
   displayResults(results);
 }
@@ -1200,6 +1326,11 @@ function displayResults(results) {
   const name = getParticipantName();
   document.getElementById('scoreSub').textContent =
     `${name}  ·  ${document.getElementById('contestName').value}  ·  ${document.getElementById('bibleBook').value} ${document.getElementById('bibleChapter').value}`;
+  const splitEl = document.getElementById('splitScore');
+  const sp = splitAccuracy(results);
+  splitEl.innerHTML = sp.review != null
+    ? `<span>✦ 새 구절 ${sp.fresh}%</span><span>복습 구절 ${sp.review}%</span>`
+    : '';
 
   // 통계
   document.getElementById('statTotal').textContent       = totalVerses;

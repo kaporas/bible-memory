@@ -106,7 +106,7 @@
 
   label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--ink-light); letter-spacing: 0.06em; margin-bottom: 5px; text-transform: uppercase; }
   .req { color: var(--crimson); margin-left: 2px; }
-  input[type="text"], textarea {
+  input[type="text"], input[type="date"], input[type="number"], textarea {
     width: 100%;
     border: 1.5px solid var(--gold-dark);
     border-radius: 3px;
@@ -118,10 +118,21 @@
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
-  input[type="text"]:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.14); background: #fff; }
+  input[type="text"]:focus, input[type="date"]:focus, input[type="number"]:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.14); background: #fff; }
   textarea { resize: vertical; line-height: 1.85; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
   .form-col { display: flex; flex-direction: column; }
+  .form-col select {
+    width: 100%;
+    border: 1.5px solid var(--gold-dark);
+    border-radius: 3px;
+    background: rgba(255,255,255,0.6);
+    font-family: 'Noto Serif KR', serif;
+    font-size: 0.88rem;
+    color: var(--ink);
+    padding: 9px 10px;
+    cursor: pointer;
+  }
   .setup-hint {
     font-size: 0.77rem; color: var(--ink-light); margin-top: 8px; line-height: 1.7;
     padding: 9px 13px;
@@ -174,6 +185,64 @@
   .btn:disabled { opacity: 0.55; cursor: default; transform: none; filter: none; }
   .btn-pass { background: linear-gradient(135deg, #2D8A5A, var(--pass)); color: #fff; border: 1px solid var(--pass); box-shadow: 0 2px 8px rgba(26,92,56,0.28); }
   .btn-pass:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  .mode-tabs {
+    display: flex; justify-content: center; gap: 8px;
+    margin: -6px 0 22px; flex-wrap: wrap;
+  }
+  .mode-tab {
+    font-family: 'Nanum Myeongjo', serif; font-size: 0.86rem; font-weight: 700;
+    letter-spacing: 0.06em; cursor: pointer;
+    padding: 8px 18px; border-radius: 20px;
+    border: 1px solid rgba(201,168,76,0.35);
+    background: transparent; color: rgba(201,168,76,0.7);
+    transition: all 0.2s;
+  }
+  .mode-tab:hover { border-color: var(--gold); color: var(--gold-light); }
+  .mode-tab.active {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: var(--ink); border-color: var(--gold-dark);
+    box-shadow: 0 2px 10px rgba(201,168,76,0.3);
+  }
+
+  .ch-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin-bottom: 16px;
+  }
+  .ch-today-box {
+    padding: 14px 16px; margin-bottom: 16px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 3px;
+  }
+  .ch-today-kicker { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; color: var(--gold-dark); text-transform: uppercase; }
+  .ch-today-title { font-family: 'Nanum Myeongjo', serif; font-size: 1.15rem; font-weight: 800; color: var(--ink-mid); margin: 4px 0 6px; }
+  .ch-today-sub { font-size: 0.82rem; color: var(--ink-light); line-height: 1.5; }
+  .ch-day-list { display: flex; flex-direction: column; gap: 8px; }
+  .ch-day {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.45);
+    border: 1px solid rgba(201,168,76,0.22);
+    border-radius: 3px;
+  }
+  .ch-day.today { border-color: var(--gold); background: rgba(201,168,76,0.12); }
+  .ch-day.done { border-color: #6EE7A0; background: rgba(216,243,220,0.55); }
+  .ch-day.missed { border-color: #F5A0A0; background: rgba(253,232,232,0.5); }
+  .ch-day-date { font-size: 0.78rem; font-weight: 700; color: var(--ink-mid); min-width: 7.5rem; }
+  .ch-day-range { flex: 1; font-size: 0.86rem; color: var(--ink); }
+  .ch-day-status { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+  .ch-day-status.done { background: var(--correct-bg); color: var(--correct); }
+  .ch-day-status.today { background: rgba(201,168,76,0.22); color: var(--gold-dark); }
+  .ch-day-status.missed { background: var(--wrong-bg); color: var(--wrong); }
+  .ch-day-status.soon { background: rgba(201,168,76,0.1); color: var(--ink-light); }
+  .study-verse {
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    font-size: 0.95rem; line-height: 1.85; color: var(--ink-mid);
+  }
+  .study-verse:last-child { border-bottom: none; }
+  .study-ref { font-family: 'Nanum Myeongjo', serif; font-weight: 700; color: var(--gold-dark); margin-right: 8px; }
 
   /* ── Modal ── */
   .modal-overlay {
@@ -318,11 +387,12 @@
   @media (max-width: 540px) {
     .form-row { grid-template-columns: 1fr; }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .ch-stats { grid-template-columns: repeat(2, 1fr); }
   }
   @media print {
     body { background: white; }
     .card { box-shadow: none; border: 1px solid #ccc; }
-    .btn-row, .result-cta, .result-cta-msg, #setupSection, #inputSection { display: none !important; }
+    .btn-row, .result-cta, .result-cta-msg, .mode-tabs, #setupSection, #inputSection, #challengeSection, #studySection { display: none !important; }
     .result-card { display: block !important; }
   }
 </style>
@@ -334,6 +404,102 @@
     <div class="header-icon">✝</div>
     <h1>성경암송대회 채점 시스템</h1>
     <p>말씀을 마음에 새기다 &nbsp;·&nbsp; Scripture Memorization Checker</p>
+  </div>
+
+  <div class="mode-tabs">
+    <button type="button" class="mode-tab active" id="tabContest" onclick="setMode('contest')">암송대회</button>
+    <button type="button" class="mode-tab" id="tabChallenge" onclick="setMode('challenge')">일자별 챌린지</button>
+  </div>
+
+  <!-- 챌린지 -->
+  <div id="challengeSection" style="display:none;">
+    <div class="card" id="challengeSetupCard">
+      <div class="card-header">
+        <div class="step-badge">✦</div>
+        <h2>암송 일정 · 챌린지 만들기</h2>
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-col">
+            <label>참가자 이름 <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="challengeName" placeholder="이름 입력" autocomplete="name">
+          </div>
+          <div class="form-col">
+            <label>시작일</label>
+            <input type="date" id="challengeStart" onchange="updateChallengePreview()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <label>암송 구절</label>
+            <select id="challengePreset" onchange="applyChallengePreset()">
+              <option value="ps119_1_32">시편 119편 1~32절</option>
+              <option value="ps119_33_64" selected>시편 119편 33~64절</option>
+              <option value="ps119_1_8">시편 119편 1~8절 (알렙)</option>
+              <option value="ps119_9_16">시편 119편 9~16절 (베트)</option>
+              <option value="ps119_17_24">시편 119편 17~24절 (김멜)</option>
+              <option value="ps119_25_32">시편 119편 25~32절 (달레트)</option>
+              <option value="ps119_33_40">시편 119편 33~40절 (헤)</option>
+              <option value="ps119_41_48">시편 119편 41~48절 (와우)</option>
+              <option value="ps119_49_56">시편 119편 49~56절 (자인)</option>
+              <option value="ps119_57_64">시편 119편 57~64절 (헤트)</option>
+              <option value="ps23">시편 23편 전체</option>
+            </select>
+          </div>
+          <div class="form-col">
+            <label>하루 분량</label>
+            <select id="challengePace" onchange="updateChallengePreview()">
+              <option value="8" selected>하루 8절 (시편 119편 연 단위)</option>
+              <option value="4">하루 4절</option>
+              <option value="2">하루 2절</option>
+              <option value="1">하루 1절</option>
+            </select>
+          </div>
+        </div>
+        <label>기준 구절</label>
+        <textarea id="challengeVerses" rows="8" oninput="updateChallengePreview()"></textarea>
+        <div class="setup-hint" id="challengePreview"></div>
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="createChallenge()">챌린지 시작 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="challengeDashCard" style="display:none;">
+      <div class="card-header">
+        <div class="step-badge">✦</div>
+        <h2 id="challengeDashTitle">암송 챌린지</h2>
+      </div>
+      <div class="card-body">
+        <div class="ch-stats">
+          <div class="stat-box"><div class="stat-value" id="chStatDone">0</div><div class="stat-label">완료한 날</div></div>
+          <div class="stat-box"><div class="stat-value" id="chStatTotal">0</div><div class="stat-label">전체 일정</div></div>
+          <div class="stat-box"><div class="stat-value" id="chStatLeft">0</div><div class="stat-label">남은 날</div></div>
+          <div class="stat-box"><div class="stat-value" id="chStatStreak">0</div><div class="stat-label">연속 완료</div></div>
+        </div>
+        <div class="ch-today-box" id="challengeTodayBox"></div>
+        <div class="breakdown-title" style="padding: 4px 0 10px;">📅 암송 일정</div>
+        <div class="ch-day-list" id="challengeDayList"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="resetChallenge()">챌린지 다시 만들기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="studySection" style="display:none;">
+    <div class="card-header">
+      <div class="step-badge">읽기</div>
+      <h2 id="studyTitle">오늘 암송 구절</h2>
+    </div>
+    <div class="card-body">
+      <div class="setup-hint" style="margin-top:0;margin-bottom:12px;">먼저 구절을 읽고 마음에 새긴 뒤, 암송을 시작하세요. 암송이 시작되면 본문은 가려집니다.</div>
+      <div id="studyVerseList"></div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="beginChallengeRecitation()">암송 시작 →</button>
+        <button class="btn btn-ghost" onclick="backToChallengeHome()">← 일정으로</button>
+      </div>
+    </div>
   </div>
 
   <!-- STEP 1 -->
@@ -590,7 +756,10 @@ const PRESETS = {
   }
 };
 
-window.addEventListener('DOMContentLoaded', () => applyPreset());
+window.addEventListener('DOMContentLoaded', () => {
+  applyPreset();
+  initChallenge();
+});
 
 function applyPreset() {
   const key = document.getElementById('presetSelect').value;
@@ -604,6 +773,286 @@ function applyPreset() {
   document.getElementById('bibleBook').value = p.book;
   document.getElementById('bibleChapter').value = p.chapter;
   document.getElementById('referenceInput').value = p.verses.join('\n');
+}
+
+// ════════════════════════════════════
+//  암송 챌린지
+// ════════════════════════════════════
+const CHALLENGE_KEY = 'bible-memory-challenge';
+let appMode = 'contest';
+let challenge = null;
+let challengeDayIndex = null;
+
+function formatISO(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function todayISO() { return formatISO(new Date()); }
+function parseISO(s) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+function addDaysISO(s, n) {
+  const d = parseISO(s);
+  d.setDate(d.getDate() + n);
+  return formatISO(d);
+}
+function formatKoDate(s) {
+  const d = parseISO(s);
+  const wk = ['일','월','화','수','목','금','토'][d.getDay()];
+  return `${d.getMonth()+1}/${d.getDate()} (${wk})`;
+}
+function parseVerseLines(raw) {
+  const lines = raw.split('\n').map(l => l.trim()).filter(l => l);
+  return lines.map((line, i) => {
+    const m = line.match(/^(\d+절[:：.\s]*)/);
+    if (m) return { ref: m[0].replace(/\s+$/, ''), text: line.slice(m[0].length).trim(), raw: line };
+    return { ref: `${i+1}절`, text: line, raw: line };
+  });
+}
+function verseRangeLabel(list) {
+  const nums = list.map(v => parseInt(v.ref, 10)).filter(n => !isNaN(n));
+  if (!nums.length) return `${list.length}절`;
+  const a = nums[0], b = nums[nums.length - 1];
+  return a === b ? `${a}절` : `${a}~${b}절`;
+}
+
+function initChallenge() {
+  try { challenge = JSON.parse(localStorage.getItem(CHALLENGE_KEY) || 'null'); }
+  catch { challenge = null; }
+  document.getElementById('challengeStart').value = todayISO();
+  applyChallengePreset();
+  renderChallenge();
+}
+function persistChallenge() {
+  if (challenge) localStorage.setItem(CHALLENGE_KEY, JSON.stringify(challenge));
+  else localStorage.removeItem(CHALLENGE_KEY);
+}
+function setMode(mode) {
+  appMode = mode;
+  challengeDayIndex = null;
+  document.getElementById('tabContest').classList.toggle('active', mode === 'contest');
+  document.getElementById('tabChallenge').classList.toggle('active', mode === 'challenge');
+  document.getElementById('challengeSection').style.display = mode === 'challenge' ? 'block' : 'none';
+  document.getElementById('studySection').style.display = 'none';
+  document.getElementById('inputSection').style.display = 'none';
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('setupSection').style.display = mode === 'contest' ? 'block' : 'none';
+  if (mode === 'challenge') renderChallenge();
+  if (mode === 'contest') {
+    const cn = document.getElementById('contestName');
+    if (cn.value.includes('암송 챌린지')) {
+      cn.value = '2026년 서대문 성경암송대회';
+      // 챌린지에서 덮어쓴 책/장 정보를 대회 프리셋 기준으로 복원
+      const p = PRESETS[document.getElementById('presetSelect').value];
+      const chEl = document.getElementById('bibleChapter');
+      if (p) {
+        document.getElementById('bibleBook').value = p.book;
+        chEl.value = p.chapter;
+      } else {
+        chEl.value = chEl.value.split(' · ')[0];
+      }
+    }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function applyChallengePreset() {
+  const key = document.getElementById('challengePreset').value;
+  const p = PRESETS[key];
+  if (p) document.getElementById('challengeVerses').value = p.verses.join('\n');
+  updateChallengePreview();
+}
+function buildChallengeDays(verseList, startDate, perDay) {
+  const days = [];
+  for (let i = 0, n = 0; i < verseList.length; i += perDay, n++) {
+    const chunk = verseList.slice(i, i + perDay);
+    days.push({
+      date: addDaysISO(startDate, n),
+      from: i,
+      to: i + chunk.length,
+      passed: false,
+      accuracy: null
+    });
+  }
+  return days;
+}
+function updateChallengePreview() {
+  const raw = document.getElementById('challengeVerses').value.trim();
+  const list = parseVerseLines(raw);
+  const perDay = Math.max(1, parseInt(document.getElementById('challengePace').value, 10) || 8);
+  const start = document.getElementById('challengeStart').value || todayISO();
+  const el = document.getElementById('challengePreview');
+  if (!list.length) {
+    el.innerHTML = '구절을 선택하거나 입력하면 일정이 미리보기로 나타납니다.';
+    return;
+  }
+  const days = Math.ceil(list.length / perDay);
+  const end = addDaysISO(start, days - 1);
+  el.innerHTML = `총 <strong>${list.length}절</strong> · 하루 ${perDay}절 · <strong>${days}일</strong> 일정<br>${formatKoDate(start)} ~ ${formatKoDate(end)} · 합격 기준 95%`;
+}
+function createChallenge() {
+  const name = document.getElementById('challengeName').value.trim();
+  if (!name) {
+    alert('참가자 이름을 입력해주세요.');
+    document.getElementById('challengeName').focus();
+    return;
+  }
+  const raw = document.getElementById('challengeVerses').value.trim();
+  const verseList = parseVerseLines(raw);
+  if (!verseList.length) { alert('기준 구절을 입력해주세요.'); return; }
+  const start = document.getElementById('challengeStart').value || todayISO();
+  const perDay = Math.max(1, parseInt(document.getElementById('challengePace').value, 10) || 8);
+  const key = document.getElementById('challengePreset').value;
+  const p = PRESETS[key];
+  challenge = {
+    name,
+    presetKey: key,
+    book: p ? p.book : '성경',
+    chapter: p ? p.chapter : '',
+    verses: verseList,
+    startDate: start,
+    perDay,
+    days: buildChallengeDays(verseList, start, perDay)
+  };
+  persistChallenge();
+  document.getElementById('participantName').value = name;
+  renderChallenge();
+}
+function resetChallenge() {
+  if (!confirm('현재 챌린지 진행 기록이 삭제됩니다. 다시 만들까요?')) return;
+  challenge = null;
+  challengeDayIndex = null;
+  persistChallenge();
+  renderChallenge();
+}
+function challengeTodayIndex() {
+  if (!challenge) return -1;
+  const t = todayISO();
+  const i = challenge.days.findIndex(d => d.date === t);
+  if (i >= 0) return i;
+  if (t < challenge.days[0].date) return 0;
+  return challenge.days.length - 1;
+}
+function challengeStreak() {
+  if (!challenge) return 0;
+  const t = todayISO();
+  let n = 0;
+  for (let i = challenge.days.length - 1; i >= 0; i--) {
+    const d = challenge.days[i];
+    if (d.date > t) continue;
+    if (d.passed) n++;
+    else break;
+  }
+  return n;
+}
+function renderChallenge() {
+  const setup = document.getElementById('challengeSetupCard');
+  const dash = document.getElementById('challengeDashCard');
+  if (!challenge) {
+    setup.style.display = 'block';
+    dash.style.display = 'none';
+    updateChallengePreview();
+    return;
+  }
+  setup.style.display = 'none';
+  dash.style.display = 'block';
+  const done = challenge.days.filter(d => d.passed).length;
+  const total = challenge.days.length;
+  document.getElementById('challengeDashTitle').textContent =
+    `${challenge.name} · ${challenge.book} ${challenge.chapter}`;
+  document.getElementById('chStatDone').textContent = done;
+  document.getElementById('chStatTotal').textContent = total;
+  document.getElementById('chStatLeft').textContent = Math.max(0, total - done);
+  document.getElementById('chStatStreak').textContent = challengeStreak();
+
+  const t = todayISO();
+  const todayIdx = challengeTodayIndex();
+  const nextOpen = challenge.days.findIndex(d => !d.passed);
+  const box = document.getElementById('challengeTodayBox');
+  if (done === total) {
+    box.innerHTML = `
+      <div class="ch-today-kicker">챌린지 완료</div>
+      <div class="ch-today-title">모든 일정을 마쳤습니다</div>
+      <div class="ch-today-sub">${challenge.book} ${challenge.chapter} · ${total}일 암송을 모두 합격했습니다.</div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-pass" onclick="startChallengeDay(${total-1})">마지막 날 다시 암송</button>
+      </div>`;
+  } else {
+    const overdue = challenge.days.findIndex(d => !d.passed && d.date <= t);
+    const focusIdx = overdue >= 0 ? overdue : nextOpen;
+    const focus = challenge.days[focusIdx];
+    const focusVerses = challenge.verses.slice(focus.from, focus.to);
+    const isToday = focus.date === t;
+    const kicker = focus.date < t ? '밀린 일정' : (isToday ? '오늘 챌린지' : '다음 일정');
+    const todayDone = challenge.days.some(d => d.date === t && d.passed);
+    box.innerHTML = `
+      <div class="ch-today-kicker">${todayDone && !isToday ? '오늘은 완료' : kicker}</div>
+      <div class="ch-today-title">${formatKoDate(focus.date)} · ${verseRangeLabel(focusVerses)}</div>
+      <div class="ch-today-sub">${challenge.book} ${challenge.chapter} · ${focusVerses.length}절 · 95% 이상이면 이날 완료${todayDone && !isToday ? ' · 다음 날 구절을 미리 암송할 수도 있습니다' : ''}</div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-gold" onclick="startChallengeDay(${focusIdx})">${isToday ? '오늘 암송하기' : '이 날 암송하기'} →</button>
+      </div>`;
+  }
+
+  document.getElementById('challengeDayList').innerHTML = challenge.days.map((d, i) => {
+    const chunk = challenge.verses.slice(d.from, d.to);
+    let kind = 'soon', label = '예정';
+    if (d.passed) { kind = 'done'; label = d.accuracy != null ? `완료 ${d.accuracy}%` : '완료'; }
+    else if (d.date === t) { kind = 'today'; label = '오늘'; }
+    else if (d.date < t) { kind = 'missed'; label = '미완료'; }
+    return `
+      <div class="ch-day ${kind}">
+        <div class="ch-day-date">${formatKoDate(d.date)}</div>
+        <div class="ch-day-range">${verseRangeLabel(chunk)} · ${chunk.length}절</div>
+        <span class="ch-day-status ${kind}">${label}</span>
+        <button class="btn btn-ghost" style="padding:6px 12px;margin:0;font-size:0.78rem;" onclick="startChallengeDay(${i})">${d.passed ? '다시 암송' : '암송하기'}</button>
+      </div>`;
+  }).join('');
+}
+function startChallengeDay(i) {
+  if (!challenge || i < 0 || i >= challenge.days.length) return;
+  challengeDayIndex = i;
+  const d = challenge.days[i];
+  verses = challenge.verses.slice(d.from, d.to);
+  document.getElementById('participantName').value = challenge.name;
+  document.getElementById('bibleBook').value = challenge.book;
+  document.getElementById('bibleChapter').value = `${challenge.chapter} · ${verseRangeLabel(verses)}`;
+  document.getElementById('contestName').value = `${challenge.name} 암송 챌린지`;
+  document.getElementById('challengeSection').style.display = 'none';
+  document.getElementById('setupSection').style.display = 'none';
+  document.getElementById('inputSection').style.display = 'none';
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('studyTitle').textContent =
+    `${formatKoDate(d.date)} · ${verseRangeLabel(verses)}`;
+  document.getElementById('studyVerseList').innerHTML = verses.map(v =>
+    `<div class="study-verse"><span class="study-ref">${escHtml(v.ref)}</span>${escHtml(v.text)}</div>`
+  ).join('');
+  document.getElementById('studySection').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function beginChallengeRecitation() {
+  document.getElementById('studySection').style.display = 'none';
+  buildInputUI();
+  document.getElementById('inputSection').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function backToChallengeHome() {
+  challengeDayIndex = null;
+  document.getElementById('studySection').style.display = 'none';
+  document.getElementById('inputSection').style.display = 'none';
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('challengeSection').style.display = 'block';
+  renderChallenge();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function recordChallengeResult(isPassed, accRound) {
+  if (!challenge || challengeDayIndex == null) return;
+  const d = challenge.days[challengeDayIndex];
+  d.accuracy = accRound;
+  if (isPassed) d.passed = true;
+  persistChallenge();
 }
 
 // ════════════════════════════════════
@@ -735,6 +1184,7 @@ function displayResults(results) {
   const accuracy      = totalChars > 0 ? (correctChars / totalChars * 100) : 0;
   const accRound      = Math.round(accuracy * 10) / 10;
   const isPassed      = accuracy >= 95;
+  recordChallengeResult(isPassed, accRound);
 
   // 합격/불합격
   const pfEl = document.getElementById('pfBadge');
@@ -837,6 +1287,26 @@ function updateResultActions(isPassed) {
   const name = getParticipantName() || '참가자';
   const msg = document.getElementById('resultCtaMsg');
   const cta = document.getElementById('resultCta');
+  if (appMode === 'challenge' && challenge && challengeDayIndex != null) {
+    const next = challenge.days.findIndex((d, i) => i > challengeDayIndex && !d.passed);
+    const leftover = challenge.days.findIndex(d => !d.passed);
+    if (isPassed) {
+      msg.textContent = leftover < 0
+        ? `${name} 님, 이 날 일정을 완료했습니다. 챌린지의 모든 날을 마쳤습니다.`
+        : `${name} 님, 이 날 일정을 완료했습니다. 다음 날 구절로 이어가거나 일정으로 돌아가세요.`;
+      cta.innerHTML = `
+        ${next >= 0 ? `<button class="btn btn-gold" onclick="startChallengeDay(${next})">다음 날 암송 →</button>` : ''}
+        <button class="btn btn-pass" onclick="backToChallengeHome()">일정으로</button>
+        <button class="btn btn-mail" onclick="openMailModal()">✉ 결과 메일 전송</button>`;
+    } else {
+      msg.textContent = `${name} 님, 아직 95%에 이르지 못했습니다. 틀린 구절을 다시 암송하면 이날 일정을 완료할 수 있습니다.`;
+      cta.innerHTML = `
+        <button class="btn btn-crimson" onclick="retryWrongVerses()">틀린 구절 다시 입력</button>
+        <button class="btn btn-ghost" onclick="reviewErrors()">오류 구절 펼쳐 보기</button>
+        <button class="btn btn-ghost" onclick="backToChallengeHome()">일정으로</button>`;
+    }
+    return;
+  }
   if (isPassed) {
     msg.textContent = `${name} 님, 합격입니다. 결과를 전송하거나 다음 참가자를 이어서 채점하세요.`;
     cta.innerHTML = `
@@ -912,6 +1382,10 @@ function goToInput() {
   document.getElementById('inputSection').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function resetSetup() {
+  if (appMode === 'challenge') {
+    backToChallengeHome();
+    return;
+  }
   document.getElementById('setupSection').style.display = 'block';
   document.getElementById('inputSection').style.display = 'none';
   document.getElementById('resultSection').classList.remove('visible');
@@ -954,8 +1428,11 @@ function openMailModal() {
 function setMailFooter(state) {
   const footer = document.getElementById('mailFooter');
   if (state === 'success') {
+    const after = appMode === 'challenge'
+      ? `<button class="btn btn-pass" onclick="closeMailModal(); backToChallengeHome();">일정으로</button>`
+      : `<button class="btn btn-pass" onclick="nextParticipant()">다음 참가자</button>`;
     footer.innerHTML = `
-      <button class="btn btn-pass" onclick="nextParticipant()">다음 참가자</button>
+      ${after}
       <button class="btn btn-ghost" onclick="closeMailModal()">닫기</button>`;
     return;
   }

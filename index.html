@@ -519,9 +519,78 @@
   @media print {
     body { background: white; }
     .card { box-shadow: none; border: 1px solid #ccc; }
-    .btn-row, .result-cta, .result-cta-msg, .mode-tabs, #setupSection, #inputSection, #challengeSection, #studySection, #blankSection { display: none !important; }
+    .btn-row, .result-cta, .result-cta-msg, .mode-tabs, #setupSection, #inputSection, #challengeSection, #studySection, #blankSection, #contestModeBar { display: none !important; }
     .result-card { display: block !important; }
   }
+
+  /* ── 연습/시험 모드 토글 ── */
+  .mode-select-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 10px; margin-bottom: 22px;
+  }
+  .mode-segmented {
+    position: relative; display: inline-flex;
+    background: rgba(26,18,8,0.28);
+    border-radius: 50px; padding: 4px;
+    border: 1px solid rgba(201,168,76,0.18);
+    box-shadow: inset 0 1px 5px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .mode-seg-slider {
+    position: absolute; top: 4px; left: 4px;
+    width: calc(50% - 4px); height: calc(100% - 8px);
+    border-radius: 46px;
+    background: linear-gradient(135deg, #E8C97A 0%, #C9A84C 100%);
+    box-shadow: 0 2px 14px rgba(201,168,76,0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+    transition: transform 0.32s cubic-bezier(0.34,1.4,0.64,1), background 0.32s ease, box-shadow 0.32s ease;
+    pointer-events: none; z-index: 0;
+  }
+  .mode-segmented.exam-mode .mode-seg-slider {
+    transform: translateX(100%);
+    background: linear-gradient(135deg, #C0392B 0%, #8B1A1A 100%);
+    box-shadow: 0 2px 14px rgba(139,26,26,0.65), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+  .mode-seg-btn {
+    position: relative; z-index: 1;
+    padding: 9px 32px; border: none; cursor: pointer;
+    background: transparent;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 0.87rem; font-weight: 700; letter-spacing: 0.05em;
+    color: rgba(201,168,76,0.35);
+    border-radius: 46px;
+    transition: color 0.25s ease;
+    display: flex; align-items: center; gap: 7px;
+    white-space: nowrap; min-width: 118px; justify-content: center;
+  }
+  .mode-seg-btn.active { color: var(--ink); }
+  .mode-segmented.exam-mode #cmExam.active { color: #fff; }
+  .mode-seg-icon { font-size: 0.88rem; line-height: 1; }
+  .mode-desc-wrap {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.75rem; color: rgba(201,168,76,0.5);
+    font-style: italic; transition: color 0.35s;
+  }
+  .mode-desc-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--gold); flex-shrink: 0;
+    box-shadow: 0 0 6px rgba(201,168,76,0.7);
+    transition: background 0.35s, box-shadow 0.35s;
+  }
+  .mode-desc-wrap.exam-active { color: rgba(192,57,43,0.65); }
+  .mode-desc-wrap.exam-active .mode-desc-dot {
+    background: #C0392B; box-shadow: 0 0 6px rgba(192,57,43,0.7);
+  }
+  .btn-exam { background: var(--crimson); color: #fff; border: 1.5px solid var(--crimson-light); }
+  .btn-exam:hover { background: var(--crimson-light); }
+  .exam-submit-banner {
+    margin: 0 22px 16px;
+    padding: 12px 18px;
+    background: #FEF3C7; border: 1px solid #F59E0B;
+    border-radius: 3px; font-size: 0.85rem; color: #92400E;
+    display: none;
+  }
+  .exam-submit-banner.visible { display: block; }
+  .exam-submit-banner.sent { background: #D1FAE5; border-color: #10B981; color: #065F46; }
+  .exam-submit-banner.error { background: #FEE2E2; border-color: #EF4444; color: #7F1D1D; }
 </style>
 </head>
 <body>
@@ -533,10 +602,27 @@
     <p>말씀을 마음에 새기다 &nbsp;·&nbsp; Scripture Memorization Checker</p>
   </div>
 
-  <div class="mode-tabs">
+  <div class="mode-tabs" style="display:none;">
     <button type="button" class="mode-tab active" id="tabContest" onclick="setMode('contest')">암송대회</button>
     <button type="button" class="mode-tab" id="tabChallenge" onclick="setMode('challenge')">일자별 챌린지</button>
     <button type="button" class="mode-tab" id="tabBlank" onclick="setMode('blank')">빈칸 넣기</button>
+  </div>
+
+  <!-- 연습/시험 모드 토글 (암송대회 전용) -->
+  <div id="contestModeBar" class="mode-select-wrap">
+    <div class="mode-segmented" id="modeSegmented">
+      <div class="mode-seg-slider"></div>
+      <button type="button" class="mode-seg-btn active" id="cmPractice" onclick="setContestMode('practice')">
+        <span class="mode-seg-icon">✏</span>연습모드
+      </button>
+      <button type="button" class="mode-seg-btn" id="cmExam" onclick="setContestMode('exam')">
+        <span class="mode-seg-icon">📋</span>시험모드
+      </button>
+    </div>
+    <div class="mode-desc-wrap" id="modeDescWrap">
+      <span class="mode-desc-dot"></span>
+      <span id="contestModeDesc">채점 후 결과 확인 · 반복 연습 가능</span>
+    </div>
   </div>
 
   <!-- 챌린지 -->
@@ -734,7 +820,7 @@
     <div class="card-body">
       <div id="verseInputList" class="verse-list"></div>
       <div class="btn-row">
-        <button class="btn btn-crimson" onclick="checkAll()">⚖ 채점하기</button>
+        <button class="btn btn-crimson" id="gradeSubmitBtn" onclick="checkAllOrSubmit()">⚖ 채점하기</button>
         <button class="btn btn-ghost" onclick="clearAll()">전체 지우기</button>
         <button class="btn btn-ghost" onclick="resetSetup()">← 구절 재설정</button>
       </div>
@@ -799,16 +885,34 @@
     <div class="char-breakdown" id="charBreakdown"></div>
     <div class="breakdown-title" style="margin-top:6px;">📜 구절별 상세 결과 <span style="font-size:0.7rem;font-weight:400;">(클릭하면 상세 열기)</span></div>
     <div class="verse-results" id="verseResults"></div>
+    <div id="examSubmitBanner" class="exam-submit-banner"></div>
     <div style="padding: 0 22px 20px;">
       <div class="btn-row">
         <button class="btn btn-gold" onclick="window.print()">🖨 인쇄하기</button>
         <button class="btn btn-mail" id="bottomMailBtn" onclick="openMailModal()">✉ 결과 메일 전송</button>
-        <button class="btn btn-ghost" onclick="goToInput()">← 다시 입력</button>
+        <button class="btn btn-ghost" id="goToInputBtn" onclick="goToInput()">← 다시 입력</button>
         <button class="btn btn-ghost" onclick="resetAll()">새로 시작</button>
       </div>
     </div>
   </div>
 
+</div>
+
+<!-- ── 제출 확인 모달 ── -->
+<div class="modal-overlay" id="submitConfirmModal">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="modal-header">
+      <span>⚠ 제출 확인</span>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:24px 20px 16px;">
+      <p style="font-size:1rem;font-weight:700;color:var(--ink);margin:0 0 8px;">정말 제출하시겠습니까?</p>
+      <p style="font-size:0.85rem;color:var(--ink-mid);margin:0;">제출 후에는 수정이 불가합니다.</p>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:12px;">
+      <button class="btn btn-exam" id="submitConfirmOk">📤 제출하기</button>
+      <button class="btn btn-ghost" id="submitConfirmCancel">취소</button>
+    </div>
+  </div>
 </div>
 
 <!-- ── 메일 전송 모달 ── -->
@@ -833,8 +937,9 @@
         참가자명, 판정(합격/불합격), 글자 정확도, 구절별 결과가 포함됩니다.
       </div>
 
-      <input type="hidden" id="ejsPublicKey" value="s2RJxdW67ZCN4j1gO">
-      <input type="hidden" id="ejsServiceId" value="service_jgw5pfw">
+      <input type="hidden" id="ejsPublicKey"  value="s2RJxdW67ZCN4j1gO">
+      <input type="hidden" id="ejsPrivateKey" value="MF43Ltt1I39eHdDV391L9">
+      <input type="hidden" id="ejsServiceId"  value="service_jgw5pfw">
       <input type="hidden" id="ejsTemplateId" value="template_hosgbcl">
 
       <div id="mailStatus" class="mail-status" style="display:none;"></div>
@@ -1065,6 +1170,7 @@ function setMode(mode) {
   document.getElementById('tabContest').classList.toggle('active', mode === 'contest');
   document.getElementById('tabChallenge').classList.toggle('active', mode === 'challenge');
   document.getElementById('tabBlank').classList.toggle('active', mode === 'blank');
+  document.getElementById('contestModeBar').style.display = mode === 'contest' ? 'flex' : 'none';
   document.getElementById('challengeSection').style.display = mode === 'challenge' ? 'block' : 'none';
   document.getElementById('blankSection').style.display = mode === 'blank' ? 'block' : 'none';
   if (mode === 'blank' && !blankData) renderBlankSheet();
@@ -1694,6 +1800,7 @@ function setupVerses() {
     return { ref: `${i+1}절`, text: line };
   });
   buildInputUI();
+  refreshGradeBtn();
   document.getElementById('setupSection').style.display = 'none';
   document.getElementById('inputSection').style.display = 'block';
   document.getElementById('resultSection').classList.remove('visible');
@@ -1984,8 +2091,22 @@ function updateResultActions(isPassed) {
   const name = getParticipantName() || '참가자';
   const msg = document.getElementById('resultCtaMsg');
   const cta = document.getElementById('resultCta');
-  // 챌린지·빈칸 넣기에서는 결과 메일 전송을 쓰지 않음
-  document.getElementById('bottomMailBtn').style.display = (isChallengeRun() || appMode === 'blank') ? 'none' : '';
+  const isExam = appMode === 'contest' && contestExamMode;
+  // 챌린지·빈칸 넣기·시험모드·연습모드에서는 하단 메일 버튼 숨김
+  document.getElementById('bottomMailBtn').style.display = 'none';
+  // 시험모드에서 "← 다시 입력" 숨김
+  const goBtn = document.getElementById('goToInputBtn');
+  if (goBtn) goBtn.style.display = isExam ? 'none' : '';
+
+  if (isExam) {
+    msg.textContent = isPassed
+      ? `${name} 님, 합격입니다. 채점 결과가 이메일로 자동 전송됩니다.`
+      : `${name} 님, 합격 기준에 미치지 못했습니다. 채점 결과가 이메일로 자동 전송됩니다.`;
+    cta.innerHTML = `
+      <button class="btn btn-pass" onclick="nextParticipantExam()">Home</button>
+      <button class="btn btn-ghost" onclick="window.print()">🖨 인쇄하기</button>`;
+    return;
+  }
   if (appMode === 'blank') {
     if (isPassed) {
       msg.textContent = `${name} 님, 빈칸 넣기 합격입니다.`;
@@ -2022,17 +2143,15 @@ function updateResultActions(isPassed) {
     return;
   }
   if (isPassed) {
-    msg.textContent = `${name} 님, 합격입니다. 결과를 전송하거나 다음 참가자를 이어서 채점하세요.`;
+    msg.textContent = `${name} 님, 합격입니다`;
     cta.innerHTML = `
-      <button class="btn btn-mail" onclick="openMailModal()">✉ 결과 메일 전송</button>
-      <button class="btn btn-pass" onclick="nextParticipant()">다음 참가자</button>
+      <button class="btn btn-pass" onclick="nextParticipant()">Home</button>
       <button class="btn btn-ghost" onclick="window.print()">🖨 인쇄하기</button>`;
   } else {
     msg.textContent = `${name} 님, 합격 기준에 미치지 못했습니다. 틀린 구절을 다시 입력하거나 오류를 확인해 보세요.`;
     cta.innerHTML = `
       <button class="btn btn-crimson" onclick="retryWrongVerses()">틀린 구절 다시 입력</button>
-      <button class="btn btn-ghost" onclick="reviewErrors()">오류 구절 펼쳐 보기</button>
-      <button class="btn btn-mail" onclick="openMailModal()">✉ 결과 메일 전송</button>`;
+      <button class="btn btn-ghost" onclick="reviewErrors()">오류 구절 펼쳐 보기</button>`;
   }
 }
 
@@ -2077,18 +2196,25 @@ function nextParticipant() {
   document.getElementById('participantName').value = '';
   verses.forEach((_, i) => {
     const input = document.getElementById(`vinput-${i}`);
-    if (input) input.value = '';
+    if (input) { input.value = ''; input.disabled = false; }
     const item = input?.closest('.verse-item');
     if (item) item.classList.remove('needs-retry');
     const st = document.getElementById(`vstatus-${i}`);
     if (st) { st.textContent = '대기'; st.className = 'verse-status pending'; }
   });
   _lastResults = null;
+  const gbtn = document.getElementById('gradeSubmitBtn');
+  if (gbtn) { gbtn.disabled = false; refreshGradeBtn(); }
   document.getElementById('resultSection').classList.remove('visible');
   document.getElementById('inputSection').style.display = 'none';
   document.getElementById('setupSection').style.display = 'block';
   document.getElementById('participantName').focus();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextParticipantExam() {
+  document.getElementById('examSubmitBanner').className = 'exam-submit-banner';
+  nextParticipant();
 }
 
 function goToInput() {
@@ -2101,6 +2227,9 @@ function resetSetup() {
     backToChallengeHome();
     return;
   }
+  const gbtn = document.getElementById('gradeSubmitBtn');
+  if (gbtn) { gbtn.disabled = false; refreshGradeBtn(); }
+  document.getElementById('examSubmitBanner').className = 'exam-submit-banner';
   document.getElementById('setupSection').style.display = 'block';
   document.getElementById('inputSection').style.display = 'none';
   document.getElementById('resultSection').classList.remove('visible');
@@ -2112,6 +2241,154 @@ function resetAll() {
   verses = [];
   document.getElementById('presetSelect').value = 'ps119_1_32';
   applyPreset();
+}
+
+// ════════════════════════════════════
+//  연습 / 시험 모드
+// ════════════════════════════════════
+let contestExamMode = false;
+
+function setContestMode(mode) {
+  contestExamMode = mode === 'exam';
+  document.getElementById('cmPractice').classList.toggle('active', !contestExamMode);
+  document.getElementById('cmExam').classList.toggle('active', contestExamMode);
+  document.getElementById('modeSegmented').classList.toggle('exam-mode', contestExamMode);
+  document.getElementById('modeDescWrap').classList.toggle('exam-active', contestExamMode);
+  document.getElementById('contestModeDesc').textContent = contestExamMode
+    ? '제출 후 수정 불가 · 결과가 자동으로 이메일 전송됩니다'
+    : '채점 후 결과 확인 · 반복 연습 가능';
+  refreshGradeBtn();
+}
+
+function refreshGradeBtn() {
+  const btn = document.getElementById('gradeSubmitBtn');
+  if (!btn) return;
+  if (appMode === 'contest' && contestExamMode) {
+    btn.className = 'btn btn-exam';
+    btn.innerHTML = '📤 제출하기';
+  } else {
+    btn.className = 'btn btn-crimson';
+    btn.innerHTML = '⚖ 채점하기';
+  }
+}
+
+function checkAllOrSubmit() {
+  if (appMode === 'contest' && contestExamMode) {
+    submitExam();
+  } else {
+    checkAll();
+  }
+}
+
+function submitExam() {
+  if (!requireParticipantName()) return;
+  openSubmitConfirm();
+}
+
+function openSubmitConfirm() {
+  const modal = document.getElementById('submitConfirmModal');
+  modal.classList.add('open');
+  document.getElementById('submitConfirmOk').onclick = () => {
+    modal.classList.remove('open');
+    doSubmitExam();
+  };
+  document.getElementById('submitConfirmCancel').onclick = () => {
+    modal.classList.remove('open');
+  };
+}
+
+function doSubmitExam() {
+  // 입력 잠금
+  verses.forEach((_, i) => {
+    const el = document.getElementById(`vinput-${i}`);
+    if (el) el.disabled = true;
+  });
+  const btn = document.getElementById('gradeSubmitBtn');
+  if (btn) { btn.disabled = true; btn.innerHTML = '✓ 제출 완료'; }
+
+  // 채점
+  checkAll();
+
+  // 배너 표시 후 자동 메일 발송
+  const banner = document.getElementById('examSubmitBanner');
+  banner.className = 'exam-submit-banner visible';
+  banner.textContent = '⏳ 채점 결과를 이메일로 전송하고 있습니다…';
+  sendExamMailAuto();
+}
+
+async function sendExamMailAuto() {
+  const banner = document.getElementById('examSubmitBanner');
+
+  const name    = document.getElementById('participantName').value || '참가자';
+  const contest = document.getElementById('contestName').value;
+  const book    = document.getElementById('bibleBook').value;
+  const chapter = document.getElementById('bibleChapter').value;
+  const acc     = document.getElementById('scoreMain').textContent;
+  const pass    = passLabel(_lastPassed);
+
+  const totalChars   = (_lastResults||[]).reduce((s,r)=>s+r.refLen,0);
+  const wrongChars   = (_lastResults||[]).reduce((s,r)=>s+r.dist,0);
+  const correctChars = Math.max(0, totalChars - wrongChars);
+
+  const verseLines = (_lastResults||[]).map(r => {
+    if (r.correct) return `${r.ref}: ✓ 정답`;
+    const diffText = buildTextDiff(r.ops);
+    return `${r.ref}: ✗ ${r.dist}자 오류\n  기준: ${r.refText}\n  입력: ${diffText}`;
+  }).join('\n\n');
+
+  const subject = `[시험] [${contest}] ${name} 채점결과 – ${acc} (${pass})`;
+  const message = `=== ${contest} 시험 채점 결과 ===
+
+참가자: ${name}
+암송 구절: ${book} ${chapter}
+판정: ${pass}
+글자 정확도: ${acc}
+
+[통계]
+전체 글자 수: ${totalChars}자
+맞은 글자 수: ${correctChars}자
+틀린 글자 수: ${wrongChars}자
+
+[구절별 결과]
+${verseLines}`;
+
+  // EmailJS 먼저 시도
+  const pubKey = document.getElementById('ejsPublicKey').value.trim();
+  const svcId  = document.getElementById('ejsServiceId').value.trim();
+  const tplId  = document.getElementById('ejsTemplateId').value.trim();
+
+  if (pubKey && svcId && tplId) {
+    try {
+      const privateKey = document.getElementById('ejsPrivateKey').value.trim();
+      emailjs.init({ publicKey: pubKey, ...(privateKey && { privateKey }) });
+      await emailjs.send(svcId, tplId, { to_email: '82gosis@gmail.com', subject, message });
+      banner.className = 'exam-submit-banner visible sent';
+      banner.textContent = `✅ 채점 결과가 이메일로 전송되었습니다. (${name} · ${acc} · ${pass})`;
+      return;
+    } catch(err) {
+      console.warn('EmailJS 실패, 클립보드 방식으로 전환:', err);
+    }
+  }
+
+  // 폴백: 클립보드 복사 + mailto 열기
+  const ok = await openMailtoWithClipboard(subject, message);
+  if (ok) {
+    banner.className = 'exam-submit-banner visible sent';
+    banner.textContent = `📋 채점 결과가 클립보드에 복사되었습니다. 열린 이메일 창에 붙여넣기(Ctrl+V) 후 전송해주세요. (${name} · ${acc} · ${pass})`;
+  } else {
+    banner.className = 'exam-submit-banner visible error';
+    banner.innerHTML = `❌ 자동 전송 실패. <button class="btn btn-mail" style="font-size:0.8rem;padding:4px 10px;" onclick="manualCopyResult()">📋 결과 텍스트 복사</button> 버튼으로 복사 후 이메일을 직접 보내주세요.`;
+  }
+}
+
+function buildTextDiff(ops) {
+  return ops.map(op => {
+    if (op.t === '=') return op.s;
+    if (op.t === '~') return `【${op.s}】`;  // 대체 (잘못 입력한 글자)
+    if (op.t === '+') return `《+${op.s}》`; // 초과 입력
+    if (op.t === '-') return `《-${op.r}》`; // 누락
+    return '';
+  }).join('');
 }
 
 // ════════════════════════════════════
@@ -2144,10 +2421,8 @@ function setMailFooter(state) {
   if (state === 'success') {
     const after = appMode === 'challenge'
       ? `<button class="btn btn-pass" onclick="closeMailModal(); backToChallengeHome();">일정으로</button>`
-      : `<button class="btn btn-pass" onclick="nextParticipant()">다음 참가자</button>`;
-    footer.innerHTML = `
-      ${after}
-      <button class="btn btn-ghost" onclick="closeMailModal()">닫기</button>`;
+      : `<button class="btn btn-pass" onclick="nextParticipant()">Home</button>`;
+    footer.innerHTML = `${after}<button class="btn btn-ghost" onclick="closeMailModal()">닫기</button>`;
     return;
   }
   if (state === 'error') {
@@ -2156,6 +2431,7 @@ function setMailFooter(state) {
       <button class="btn btn-ghost" onclick="closeMailModal()">닫기</button>`;
     return;
   }
+  // idle
   footer.innerHTML = `
     <button class="btn btn-mail" id="sendMailBtn" onclick="sendMail()">✉ 전송하기</button>
     <button class="btn btn-ghost" onclick="closeMailModal()">취소</button>`;
@@ -2166,56 +2442,29 @@ function closeMailModal(e) {
   document.getElementById('mailModal').classList.remove('open');
 }
 
-function showMailStatus(type, msg) {
-  const el = document.getElementById('mailStatus');
-  el.className = 'mail-status ' + type;
-  el.textContent = msg;
-  el.style.display = 'block';
-}
-function hideMailStatus() {
-  document.getElementById('mailStatus').style.display = 'none';
-}
+// ── 메일 내용 빌더 ──
+function buildMailContent(detailed) {
+  const name    = document.getElementById('participantName').value || '참가자';
+  const contest = document.getElementById('contestName').value;
+  const book    = document.getElementById('bibleBook').value;
+  const chapter = document.getElementById('bibleChapter').value;
+  const acc     = document.getElementById('scoreMain').textContent;
+  const pass    = passLabel(_lastPassed);
+  const totalChars   = (_lastResults||[]).reduce((s,r)=>s+r.refLen,0);
+  const wrongChars   = (_lastResults||[]).reduce((s,r)=>s+r.dist,0);
+  const correctChars = Math.max(0, totalChars - wrongChars);
 
-async function sendMail() {
-  const pubKey  = document.getElementById('ejsPublicKey').value.trim();
-  const svcId   = document.getElementById('ejsServiceId').value.trim();
-  const tplId   = document.getElementById('ejsTemplateId').value.trim();
+  const verseLines = (_lastResults||[]).map(r => {
+    if (r.correct) return `${r.ref}: ✓ 정답`;
+    if (detailed) return `${r.ref}: ✗ ${r.dist}자 오류\n  기준: ${r.refText}\n  입력: ${buildTextDiff(r.ops)}`;
+    return `${r.ref}: ✗ ${r.dist}자 오류`;
+  }).join(detailed ? '\n\n' : '\n');
 
-  if (!pubKey || !svcId || !tplId) {
-    showMailStatus('error', '❌ Public Key, Service ID, Template ID를 모두 입력해주세요.');
-    return;
-  }
-
-  // 설정 저장 (localStorage) — 하드코딩으로 불필요, 제거
-
-  const btn = document.getElementById('sendMailBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = '전송 중…';
-  }
-  showMailStatus('loading', '⏳ 메일을 전송하고 있습니다…');
-
-  try {
-    emailjs.init(pubKey);
-
-    const name    = document.getElementById('participantName').value || '참가자';
-    const contest = document.getElementById('contestName').value;
-    const book    = document.getElementById('bibleBook').value;
-    const chapter = document.getElementById('bibleChapter').value;
-    const acc     = document.getElementById('scoreMain').textContent;
-    const pass    = passLabel(_lastPassed);
-
-    // 구절별 요약 생성
-    const verseLines = (_lastResults || []).map(r =>
-      `${r.ref}: ${r.correct ? '✓ 정답' : `✗ ${r.dist}자 오류`}`
-    ).join('\n');
-
-    const totalChars   = (_lastResults||[]).reduce((s,r)=>s+r.refLen,0);
-    const wrongChars   = (_lastResults||[]).reduce((s,r)=>s+r.dist,0);
-    const correctChars = Math.max(0, totalChars - wrongChars);
-
-    const message = `
-=== ${contest} 채점 결과 ===
+  const label   = detailed ? '시험 ' : '';
+  const subject = detailed
+    ? `[시험] [${contest}] ${name} 채점결과 – ${acc} (${pass})`
+    : `[${contest}] ${name} 채점결과 – ${acc} (${pass})`;
+  const message = `=== ${contest} ${label}채점 결과 ===
 
 참가자: ${name}
 암송 구절: ${book} ${chapter}
@@ -2223,26 +2472,78 @@ async function sendMail() {
 글자 정확도: ${acc}
 
 [통계]
-전체 글자 수: ${totalChars}자
-맞은 글자 수: ${correctChars}자
-틀린 글자 수: ${wrongChars}자
+전체 글자 수: ${totalChars}자 / 맞은 글자 수: ${correctChars}자 / 틀린 글자 수: ${wrongChars}자
 
 [구절별 결과]
-${verseLines}
-    `.trim();
+${verseLines}`;
 
-    await emailjs.send(svcId, tplId, {
-      to_email: '82gosis@gmail.com',
-      subject:  `[${contest}] ${name} 채점결과 – ${acc} (${pass})`,
-      message:  message
-    });
+  return { subject, message, name, acc, pass };
+}
 
-    showMailStatus('success', '✅ 채점 결과가 성공적으로 전달되었습니다. 다음 참가자를 이어서 채점하거나 창을 닫으세요.');
+function showMailStatus(type, msg) {
+  const el = document.getElementById('mailStatus');
+  el.className = 'mail-status ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideMailStatus() {
+  const el = document.getElementById('mailStatus');
+  if (el) { el.style.display = 'none'; }
+}
+
+async function ejsSend(subject, message) {
+  const pubKey     = document.getElementById('ejsPublicKey').value.trim();
+  const privateKey = document.getElementById('ejsPrivateKey').value.trim();
+  const svcId      = document.getElementById('ejsServiceId').value.trim();
+  const tplId      = document.getElementById('ejsTemplateId').value.trim();
+
+  const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id:      svcId,
+      template_id:     tplId,
+      user_id:         pubKey,
+      accessToken:     privateKey,
+      template_params: { to_email: '82gosis@gmail.com', subject, message }
+    })
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `HTTP ${res.status}`);
+  }
+}
+
+async function sendMail() {
+  const btn = document.getElementById('sendMailBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '전송 중…'; }
+  showMailStatus('loading', '⏳ 메일을 전송하고 있습니다…');
+
+  try {
+    const { subject, message } = buildMailContent(false);
+    await ejsSend(subject, message);
+    showMailStatus('success', '✅ 채점 결과가 성공적으로 전달되었습니다.');
     setMailFooter('success');
   } catch(err) {
     console.error(err);
-    showMailStatus('error', `❌ 전송 실패: ${err?.text || err?.message || JSON.stringify(err)}\n다시 전송하거나 창을 닫고 나중에 보낼 수 있습니다.`);
+    showMailStatus('error', `❌ 전송 실패: ${err.message}`);
     setMailFooter('error');
+  }
+}
+
+async function sendExamMailAuto() {
+  const banner = document.getElementById('examSubmitBanner');
+
+  try {
+    const { subject, message, name, acc, pass } = buildMailContent(true);
+    await ejsSend(subject, message);
+    banner.className = 'exam-submit-banner visible sent';
+    banner.textContent = `✅ 채점 결과가 이메일로 전송되었습니다. (${name} · ${acc} · ${pass})`;
+  } catch(err) {
+    console.error(err);
+    banner.className = 'exam-submit-banner visible error';
+    banner.textContent = `❌ 이메일 전송 실패: ${err.message}`;
   }
 }
 </script>

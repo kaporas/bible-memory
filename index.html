@@ -647,27 +647,8 @@
           <div class="form-col">
             <label>암송 구절</label>
             <select id="challengePreset" onchange="applyChallengePreset()">
-              <option value="ps119_1_32">시편 119편 1~32절</option>
-              <option value="ps119_33_64">시편 119편 33~64절</option>
-              <option value="ps119_65_96" selected>시편 119편 65~96절</option>
-              <option value="ps119_1_8">시편 119편 1~8절 (알렙)</option>
-              <option value="ps119_9_16">시편 119편 9~16절 (베트)</option>
-              <option value="ps119_17_24">시편 119편 17~24절 (김멜)</option>
-              <option value="ps119_25_32">시편 119편 25~32절 (달레트)</option>
-              <option value="ps119_33_40">시편 119편 33~40절 (헤)</option>
-              <option value="ps119_41_48">시편 119편 41~48절 (와우)</option>
-              <option value="ps119_49_56">시편 119편 49~56절 (자인)</option>
-              <option value="ps119_57_64">시편 119편 57~64절 (헤트)</option>
-              <option value="ps119_65_72">시편 119편 65~72절 (테트)</option>
-              <option value="ps119_73_80">시편 119편 73~80절 (요드)</option>
-              <option value="ps119_81_88">시편 119편 81~88절 (카프)</option>
-              <option value="ps119_89_96">시편 119편 89~96절 (라메드)</option>
+              <option value="ps119_65_96" selected>시편 119편 65~96절 (개역개정)</option>
               <option value="ps119_65_96_en">Psalm 119:65-96 (NIV)</option>
-              <option value="ps119_65_72_en">Psalm 119:65-72 (Teth)</option>
-              <option value="ps119_73_80_en">Psalm 119:73-80 (Yodh)</option>
-              <option value="ps119_81_88_en">Psalm 119:81-88 (Kaph)</option>
-              <option value="ps119_89_96_en">Psalm 119:89-96 (Lamedh)</option>
-              <option value="ps23">시편 23편 전체</option>
             </select>
           </div>
           <div class="form-col">
@@ -776,27 +757,8 @@
         <label style="margin-bottom:0;">📖 구절 프리셋</label>
         <select id="presetSelect" onchange="applyPreset()">
           <option value="">— 직접 입력 —</option>
-          <option value="ps119_1_32" >시편 119편 1~32절 (개역개정)</option>
-          <option value="ps119_33_64">시편 119편 33~64절 (개역개정)</option>
           <option value="ps119_65_96" selected>시편 119편 65~96절 (개역개정)</option>
-          <option value="ps119_1_8">시편 119편 1~8절 (알렙)</option>
-          <option value="ps119_9_16">시편 119편 9~16절 (베트)</option>
-          <option value="ps119_17_24">시편 119편 17~24절 (김멜)</option>
-          <option value="ps119_25_32">시편 119편 25~32절 (달레트)</option>
-          <option value="ps119_33_40">시편 119편 33~40절 (헤)</option>
-          <option value="ps119_41_48">시편 119편 41~48절 (와우)</option>
-          <option value="ps119_49_56">시편 119편 49~56절 (자인)</option>
-          <option value="ps119_57_64">시편 119편 57~64절 (헤트)</option>
-          <option value="ps119_65_72">시편 119편 65~72절 (테트)</option>
-          <option value="ps119_73_80">시편 119편 73~80절 (요드)</option>
-          <option value="ps119_81_88">시편 119편 81~88절 (카프)</option>
-          <option value="ps119_89_96">시편 119편 89~96절 (라메드)</option>
           <option value="ps119_65_96_en">Psalm 119:65-96 (NIV)</option>
-          <option value="ps119_65_72_en">Psalm 119:65-72 (Teth)</option>
-          <option value="ps119_73_80_en">Psalm 119:73-80 (Yodh)</option>
-          <option value="ps119_81_88_en">Psalm 119:81-88 (Kaph)</option>
-          <option value="ps119_89_96_en">Psalm 119:89-96 (Lamedh)</option>
-          <option value="ps23">시편 23편 전체</option>
         </select>
       </div>
       <div class="form-row">
@@ -1109,37 +1071,8 @@ const RAW_PS119_EN = [
 ];
 
 const PRESETS = {
-  ps119_1_32:  { book:'시편', chapter:'119편 1~32절',  verses: RAW_PS119.slice(0,32) },
-  ps119_33_64: { book:'시편', chapter:'119편 33~64절', verses: RAW_PS119.slice(32,64) },
-  ps119_1_8:   { book:'시편', chapter:'119편 1~8절',   verses: RAW_PS119.slice(0,8) },
-  ps119_9_16:  { book:'시편', chapter:'119편 9~16절',  verses: RAW_PS119.slice(8,16) },
-  ps119_17_24: { book:'시편', chapter:'119편 17~24절', verses: RAW_PS119.slice(16,24) },
-  ps119_25_32: { book:'시편', chapter:'119편 25~32절', verses: RAW_PS119.slice(24,32) },
-  ps119_33_40: { book:'시편', chapter:'119편 33~40절', verses: RAW_PS119.slice(32,40) },
-  ps119_41_48: { book:'시편', chapter:'119편 41~48절', verses: RAW_PS119.slice(40,48) },
-  ps119_49_56: { book:'시편', chapter:'119편 49~56절', verses: RAW_PS119.slice(48,56) },
-  ps119_57_64: { book:'시편', chapter:'119편 57~64절', verses: RAW_PS119.slice(56,64) },
-  ps119_65_96: { book:'시편', chapter:'119편 65~96절', verses: RAW_PS119.slice(64,96) },
-  ps119_65_72: { book:'시편', chapter:'119편 65~72절', verses: RAW_PS119.slice(64,72) },
-  ps119_73_80: { book:'시편', chapter:'119편 73~80절', verses: RAW_PS119.slice(72,80) },
-  ps119_81_88: { book:'시편', chapter:'119편 81~88절', verses: RAW_PS119.slice(80,88) },
-  ps119_89_96: { book:'시편', chapter:'119편 89~96절', verses: RAW_PS119.slice(88,96) },
+  ps119_65_96:    { book:'시편',   chapter:'119편 65~96절',    verses: RAW_PS119.slice(64,96) },
   ps119_65_96_en: { book:'Psalms', chapter:'119:65-96 (NIV)', verses: RAW_PS119_EN.slice(0,32) },
-  ps119_65_72_en: { book:'Psalms', chapter:'119:65-72 (Teth)',   verses: RAW_PS119_EN.slice(0,8) },
-  ps119_73_80_en: { book:'Psalms', chapter:'119:73-80 (Yodh)',   verses: RAW_PS119_EN.slice(8,16) },
-  ps119_81_88_en: { book:'Psalms', chapter:'119:81-88 (Kaph)',   verses: RAW_PS119_EN.slice(16,24) },
-  ps119_89_96_en: { book:'Psalms', chapter:'119:89-96 (Lamedh)', verses: RAW_PS119_EN.slice(24,32) },
-  ps23: {
-    book:'시편', chapter:'23편',
-    verses: [
-      '1절: 여호와는 나의 목자시니 내게 부족함이 없으리로다',
-      '2절: 그가 나를 푸른 초장에 누이시며 쉴 만한 물 가로 인도하시는도다',
-      '3절: 내 영혼을 소생시키시고 자기 이름을 위하여 의의 길로 인도하시는도다',
-      '4절: 내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다',
-      '5절: 주께서 내 원수의 목전에서 내게 상을 차려 주시고 기름을 내 머리에 부으셨으니 내 잔이 넘치나이다',
-      '6절: 내 평생에 선하심과 인자하심이 반드시 나를 따르리니 내가 여호와의 집에 영원히 살리로다'
-    ]
-  }
 };
 
 // ════════════════════════════════════
